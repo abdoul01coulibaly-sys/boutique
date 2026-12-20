@@ -1,0 +1,42 @@
+"use client";
+
+import { useState } from "react";
+import { ProductGallery } from "./gallery";
+import { AddToCart } from "./add-to-cart";
+
+type V = { id: string; size: string; color: string; stock: number };
+
+/** Relie la galerie au choix de couleur : si le produit a autant d'images que de couleurs,
+ *  la n-ième image correspond à la n-ième couleur. */
+export function ProductView({ product, images, variants, children }: {
+  product: { slug: string; name: string; price: number };
+  images: string[];
+  variants: V[];
+  children: React.ReactNode;
+}) {
+  const colors = [...new Set(variants.map((v) => v.color))];
+  const linked = colors.length > 1 && images.length === colors.length;
+  const imageFor = (c: string) => (linked ? images[colors.indexOf(c)] : images[0]);
+  const first = variants.find((v) => v.stock > 0) ?? variants[0];
+  const [index, setIndex] = useState(linked && first ? colors.indexOf(first.color) : 0);
+
+  return (
+    <div className="grid gap-10 md:grid-cols-2">
+      <ProductGallery images={images} name={product.name} index={index} onIndex={setIndex} />
+      <div>
+        {children}
+        <AddToCart
+          product={{ ...product, image: images[0] }}
+          variants={variants}
+          imageFor={imageFor}
+          onColor={(c) => linked && setIndex(colors.indexOf(c))}
+        />
+        <ul className="mt-10 space-y-2 border-t border-stone-200 pt-6 text-sm text-stone-600">
+          <li>✓ Livraison suivie à domicile</li>
+          <li>✓ Retours gratuits sous 30 jours</li>
+          <li>✓ Paiement sécurisé</li>
+        </ul>
+      </div>
+    </div>
+  );
+}

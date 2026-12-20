@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Boutique en ligne : mode et accessoires
 
-## Getting Started
+Application de vente en ligne complète, en français, avec devise configurable.
 
-First, run the development server:
+**Pile technique :** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Prisma (SQLite en local) · Stripe Checkout
+
+## Fonctionnalités
+
+**Côté client**
+- Accueil avec coups de cœur et catégories
+- Catalogue : filtre par catégorie, recherche, tri (nouveautés, prix, nom)
+- Fiche produit : galerie, choix couleur et taille, stock en temps réel, prix barré en promo
+- Panier persistant (dans le navigateur), livraison offerte au-delà d'un seuil
+- Commande : paiement par carte (Stripe) ou à la livraison
+- Page de confirmation de commande
+
+**Côté administration (`/admin`)**
+- Tableau de bord : chiffre d'affaires sur 30 jours, commandes à traiter, alertes de stock faible
+- Commandes : filtre par statut, recherche, changement de statut (en attente, payée, expédiée, livrée, annulée)
+- Produits : création et modification, déclinaisons taille × couleur avec stock et SKU, génération rapide des tailles
+- Catégories
+
+**Fiabilité**
+- Prix et stock toujours recalculés côté serveur, jamais repris du panier
+- Stock décrémenté dans une transaction : impossible de survendre
+- Une commande annulée (par l'admin, ou une session Stripe expirée ou échouée) remet ses articles en stock
+- Webhook Stripe signé pour valider les paiements
+
+## Démarrage
 
 ```bash
+npm install
+cp .env.example .env      # puis adaptez les valeurs
+npm run setup             # crée la base et charge les produits de démo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Boutique : http://localhost:3000
+- Administration : http://localhost:3000/admin (mot de passe : `ADMIN_PASSWORD` dans `.env`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration (`.env`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Rôle |
+|---|---|
+| `NEXT_PUBLIC_SHOP_NAME` | Nom de la boutique |
+| `NEXT_PUBLIC_CURRENCY` | Code de la devise : `CAD`, `CHF`, `XOF` (franc CFA BCEAO), `XAF` (franc CFA BEAC), `MAD`… |
+| `NEXT_PUBLIC_LOCALE` | Format des prix et des dates : `fr-CA`, `fr-CH`, `fr-SN`, `fr-CM`, `fr-MA`… |
+| `NEXT_PUBLIC_SHIPPING_FLAT` | Frais de livraison (ex. `12`) |
+| `NEXT_PUBLIC_FREE_SHIPPING_FROM` | Seuil de livraison offerte (`0` pour le désactiver) |
+| `ADMIN_PASSWORD` / `SESSION_SECRET` | Accès à l'administration (**à changer**) |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Paiement par carte (facultatif) |
 
-## Learn More
+Les montants sont stockés en unités mineures (centimes) ; les devises sans décimales comme le franc CFA sont gérées automatiquement.
+Changez la devise **avant** de saisir vos produits : les prix enregistrés ne sont pas convertis.
 
-To learn more about Next.js, take a look at the following resources:
+## Activer le paiement par carte (Stripe)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Créez un compte sur stripe.com et copiez la clé secrète (`sk_test_…`) dans `STRIPE_SECRET_KEY`.
+2. En local, transférez les webhooks : `stripe listen --forward-to localhost:3000/api/stripe/webhook`, puis copiez le secret affiché (`whsec_…`) dans `STRIPE_WEBHOOK_SECRET`.
+3. En production, créez un webhook vers `https://votre-domaine/api/stripe/webhook` avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` et `checkout.session.expired`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Sans clé Stripe, seul le paiement à la livraison est proposé.
 
-## Deploy on Vercel
+## Mise en production
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Base de données :** SQLite convient pour un seul serveur (VPS). Sur Vercel ou un autre hébergeur sans disque persistant, passez à PostgreSQL : mettez `provider = "postgresql"` dans `prisma/schema.prisma`, renseignez `DATABASE_URL`, puis lancez `npx prisma db push`.
+- **Images :** les produits utilisent des URL d'images. Hébergez vos photos (Cloudinary, S3, ou le dossier `public/`) et collez les liens dans l'administration. Si vous mettez autant d'images que de couleurs, la n-ième image s'affiche quand on choisit la n-ième couleur.
+- Renseignez `NEXT_PUBLIC_SITE_URL` avec votre vrai domaine.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Structure
+
+```
+prisma/schema.prisma         Modèle de données (produits, déclinaisons, commandes)
+prisma/seed.ts               Produits de démonstration
+src/app/(shop)/              Pages de la boutique
+src/app/admin/               Administration
+src/app/api/stripe/webhook/  Confirmation des paiements
+src/lib/checkout.ts          Création de commande (validation, stock, Stripe)
+src/lib/admin-actions.ts     Actions de l'administration
+src/lib/config.ts            Devise, prix, livraison, statuts
+```
+
+## Pistes d'évolution
+
+- E-mails de confirmation (Resend, Postmark…)
+- Comptes clients et historique des commandes
+- Codes promo
+- Envoi d'images depuis l'administration
+- Paiement mobile (Orange Money, Wave, M-Pesa…) via un agrégateur comme CinetPay ou PayDunya
