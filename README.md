@@ -45,8 +45,8 @@ Application de vente en ligne complète, en français, avec devise configurable.
    | `NEXT_PUBLIC_FREE_SHIPPING_FROM` | seuil de livraison offerte, ex. `100` (`0` = jamais) |
 
    Lancez ensuite **Deploy**. Ce premier déploiement **échoue, c'est normal** : il n'y a pas encore de base de données.
-3. **Ajouter la base de données** : dans le projet Vercel, onglet **Storage → Create Database → Neon (Serverless Postgres)**.
-   Choisissez la région la plus proche de vos clients, puis reliez la base au projet. Vercel ajoute tout seul `DATABASE_URL` et `DATABASE_URL_UNPOOLED`.
+3. **Ajouter la base de données** : sur l'écran *Optional Integrations*, cliquez sur **Add** à côté de **Prisma Postgres**. Sinon, passez par l'onglet **Storage → Create Database** (Prisma Postgres ou Neon).
+   Choisissez la région la plus proche de vos clients, puis reliez la base au projet. L'application reconnaît toute seule les variables ajoutées par Vercel.
 4. **Redéployer** : onglet **Deployments**, menu « ⋯ » du dernier déploiement, puis **Redeploy**.
    Le build crée les tables et charge les produits de démo, une seule fois, quand la base est vide.
 5. Votre boutique est en ligne à l'adresse `https://<projet>.vercel.app`. L'administration se trouve sur `/admin`.

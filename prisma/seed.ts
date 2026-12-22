@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { join } from "path";
 import { toMinor } from "../src/lib/config";
 
-const db = new PrismaClient();
+const db = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
 const IMG_DIR = join(__dirname, "..", "public", "produits");
 
 // Illustrations SVG générées pour la démo (remplacez-les par vos photos)

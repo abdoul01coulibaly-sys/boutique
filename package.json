@@ -4,13 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts --si-vide && next build",
+    "build": "node scripts/with-db-env.mjs \"prisma generate && prisma migrate deploy && tsx prisma/seed.ts --si-vide && next build\"",
     "start": "next start",
     "lint": "eslint",
-    "db:seed": "prisma db seed",
-    "setup": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts --si-vide",
+    "db:seed": "node scripts/with-db-env.mjs \"prisma db seed\"",
+    "setup": "node scripts/with-db-env.mjs \"prisma generate && prisma migrate deploy && tsx prisma/seed.ts --si-vide\"",
     "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "node scripts/with-db-env.mjs \"prisma migrate dev\""
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
