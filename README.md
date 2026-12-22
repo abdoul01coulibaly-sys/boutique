@@ -4,6 +4,8 @@ Application de vente en ligne complète, en français, avec devise configurable.
 
 **Pile technique :** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Prisma (SQLite en local) · Stripe Checkout
 
+![Accueil](docs/captures/accueil.png)
+
 ## Fonctionnalités
 
 **Côté client**
