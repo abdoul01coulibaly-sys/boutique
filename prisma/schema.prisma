@@ -64,13 +64,18 @@ model Order {
   notes           String?
   /// en_attente | payee | expediee | livree | annulee
   status          String      @default("en_attente")
-  /// stripe | mobile | livraison
+  /// stripe | mobile (CinetPay) | transfert (Mobile Money manuel) | livraison
   paymentMethod   String
   stripeSessionId String?     @unique
   /// Identifiant de transaction envoyé à CinetPay (merchant_transaction_id)
   paymentRef      String?     @unique
   /// Jeton renvoyé par CinetPay à l'initialisation, comparé à chaque notification
   paymentToken    String?
+  /// Transfert Mobile Money déclaré par le client
+  transferOperator String?
+  transferPhone    String?
+  transferRef      String?
+  transferAt       DateTime?
   subtotal        Int
   shipping        Int
   total           Int

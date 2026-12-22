@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart-context";
 import { placeOrder, type CheckoutState } from "@/lib/checkout";
@@ -18,7 +18,13 @@ function Field({ name, label, type = "text", errors, required = true, autoComple
   );
 }
 
-export function CheckoutForm({ stripeEnabled, mobileEnabled }: { stripeEnabled: boolean; mobileEnabled: boolean }) {
+export function CheckoutForm({ stripeEnabled, mobileEnabled, transferAccounts }: {
+  stripeEnabled: boolean;
+  mobileEnabled: boolean;
+  transferAccounts: { operator: string; number: string }[];
+}) {
+  const transferEnabled = transferAccounts.length > 0;
+  const defaultMethod = mobileEnabled ? "mobile" : transferEnabled ? "transfert" : stripeEnabled ? "stripe" : "livraison";
   const { items, subtotal, ready } = useCart();
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
   const shipping = shippingFor(subtotal);
@@ -33,7 +39,13 @@ export function CheckoutForm({ stripeEnabled, mobileEnabled }: { stripeEnabled: 
   }
 
   return (
-    <form action={action} className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
       <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })))} />
       <div className="space-y-8">
         <section>
@@ -62,18 +74,29 @@ export function CheckoutForm({ stripeEnabled, mobileEnabled }: { stripeEnabled: 
           <div className="space-y-3">
             {mobileEnabled && (
               <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
-                <input type="radio" name="paymentMethod" value="mobile" defaultChecked />
+                <input type="radio" name="paymentMethod" value="mobile" defaultChecked={defaultMethod === "mobile"} />
                 <span><span className="font-medium">Mobile Money</span><br /><span className="text-sm text-stone-500">Orange Money, MTN, Moov, Wave… ou carte bancaire, via CinetPay</span></span>
+              </label>
+            )}
+            {transferEnabled && (
+              <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
+                <input type="radio" name="paymentMethod" value="transfert" defaultChecked={defaultMethod === "transfert"} />
+                <span>
+                  <span className="font-medium">Mobile Money</span><br />
+                  <span className="text-sm text-stone-500">
+                    {transferAccounts.map((a) => a.operator).join(", ")} : vous envoyez le montant à notre numéro, puis vous indiquez la référence du transfert.
+                  </span>
+                </span>
               </label>
             )}
             {stripeEnabled && (
               <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
-                <input type="radio" name="paymentMethod" value="stripe" defaultChecked={!mobileEnabled} />
+                <input type="radio" name="paymentMethod" value="stripe" defaultChecked={defaultMethod === "stripe"} />
                 <span><span className="font-medium">Carte bancaire</span><br /><span className="text-sm text-stone-500">Paiement sécurisé par Stripe</span></span>
               </label>
             )}
             <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
-              <input type="radio" name="paymentMethod" value="livraison" defaultChecked={!stripeEnabled && !mobileEnabled} />
+              <input type="radio" name="paymentMethod" value="livraison" defaultChecked={defaultMethod === "livraison"} />
               <span><span className="font-medium">Paiement à la livraison</span><br /><span className="text-sm text-stone-500">Réglez à la réception de votre colis</span></span>
             </label>
           </div>

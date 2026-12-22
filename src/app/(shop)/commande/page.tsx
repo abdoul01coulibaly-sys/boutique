@@ -1,6 +1,7 @@
 import { stripeEnabled } from "@/lib/stripe";
 import { cinetpayEnabled } from "@/lib/cinetpay";
 import { syncMobilePayment } from "@/lib/orders";
+import { mobileAccounts } from "@/lib/transfer";
 import { CheckoutForm } from "./checkout-form";
 
 export const metadata = { title: "Commande" };
@@ -18,7 +19,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           Le paiement a été interrompu. Votre panier est conservé : vous pouvez réessayer.
         </p>
       )}
-      <CheckoutForm stripeEnabled={stripeEnabled} mobileEnabled={cinetpayEnabled} />
+      <CheckoutForm stripeEnabled={stripeEnabled} mobileEnabled={cinetpayEnabled} transferAccounts={mobileAccounts()} />
     </div>
   );
 }

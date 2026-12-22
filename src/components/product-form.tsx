@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { saveProduct, type ProductFormState } from "@/lib/admin-actions";
 import { ImageUploader } from "./image-uploader";
 
@@ -39,7 +39,13 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
   };
 
   return (
-    <form action={action} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="variants" value={JSON.stringify(variants)} />
       <div className="min-w-0 space-y-6">

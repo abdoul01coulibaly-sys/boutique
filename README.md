@@ -13,7 +13,7 @@ Application de vente en ligne complète, en français, avec devise configurable.
 - Catalogue : filtre par catégorie, recherche, tri (nouveautés, prix, nom)
 - Fiche produit : galerie, choix couleur et taille, stock en temps réel, prix barré en promo
 - Panier persistant (dans le navigateur), livraison offerte au-delà d'un seuil
-- Commande : paiement Mobile Money (Orange Money, MTN, Moov, Wave… via CinetPay), par carte (Stripe) ou à la livraison
+- Commande : paiement par transfert Mobile Money (sans intermédiaire), Mobile Money automatique via CinetPay, carte (Stripe) ou paiement à la livraison
 - Page de confirmation de commande
 
 **Côté administration (`/admin`)**
@@ -85,14 +85,31 @@ Après une modification de `prisma/schema.prisma`, lancez `npm run db:migrate` p
 | `NEXT_PUBLIC_FREE_SHIPPING_FROM` | Seuil de livraison offerte (`0` pour le désactiver) |
 | `DATABASE_URL` / `DATABASE_URL_UNPOOLED` | Connexion PostgreSQL (fournies par Neon) |
 | `ADMIN_PASSWORD` / `SESSION_SECRET` | Accès à l'administration. En production, un mot de passe faible est refusé. |
-| `CINETPAY_API_KEY` / `CINETPAY_API_PASSWORD` | Paiement Mobile Money (facultatif) |
+| `MOBILE_MONEY_NUMBERS` | Vos numéros pour le paiement par transfert, ex. `Orange Money=+225 07…; Wave=+225 05…` |
+| `MOBILE_MONEY_HOLDER` | Nom du titulaire affiché au client |
+| `CINETPAY_API_KEY` / `CINETPAY_API_PASSWORD` | Paiement Mobile Money automatique (facultatif) |
 | `CINETPAY_ENV` | `sandbox` (tests, par défaut) ou `production` (vrais paiements) |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Paiement par carte (facultatif) |
 
 Les montants sont stockés en unités mineures (centimes) ; les devises sans décimales comme le franc CFA sont gérées automatiquement.
 Changez la devise **avant** de saisir vos produits : les prix enregistrés ne sont pas convertis.
 
-## Activer le paiement Mobile Money (CinetPay)
+## Paiement par transfert Mobile Money (sans registre de commerce)
+
+Le client envoie l'argent sur vos numéros Mobile Money personnels. Aucun intermédiaire, aucun document.
+
+1. Sur Vercel, dans *Settings → Environment Variables*, ajoutez :
+   - `MOBILE_MONEY_NUMBERS` = `Orange Money=+225 07 00 00 00 00; Wave=+225 05 00 00 00 00` (vos vrais numéros, séparés par `;`) ;
+   - `MOBILE_MONEY_HOLDER` = le nom inscrit sur ces comptes, que le client verra au moment de payer.
+2. **Redeploy.**
+
+Déroulement :
+- Le client choisit « Mobile Money » et valide sa commande. Le stock est réservé.
+- La page de confirmation affiche le montant exact et vos numéros (bouton « Copier »). Le client envoie l'argent, puis saisit le numéro utilisé et la **référence du SMS**.
+- Dans `/admin`, la commande affiche un encadré jaune avec l'opérateur, le numéro et la référence. **Vérifiez sur votre téléphone** que l'argent est bien arrivé, puis touchez **« ✓ Paiement reçu »**.
+- Si l'argent n'arrive jamais, passez la commande en « Annulée » : le stock est libéré.
+
+## Paiement Mobile Money automatique (CinetPay)
 
 CinetPay regroupe Orange Money, MTN Mobile Money, Moov Money, Wave et la carte bancaire dans une seule page de paiement. Il fonctionne dans 15 pays d'Afrique : Côte d'Ivoire, Sénégal, Mali, Burkina Faso, Togo, Bénin, Niger, Cameroun, Gabon, Congo, RD Congo, Guinée, Tchad, Centrafrique et Guinée équatoriale.
 

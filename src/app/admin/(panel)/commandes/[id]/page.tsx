@@ -28,6 +28,28 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
       </div>
       <p className="text-xs text-stone-500">Passer une commande en « Annulée » remet ses articles en stock.</p>
 
+      {order.paymentMethod === "transfert" && order.status === "en_attente" && (
+        <section className="rounded-xl bg-amber-50 p-5 ring-1 ring-amber-200">
+          <h2 className="font-medium">Transfert Mobile Money à vérifier : {formatPrice(order.total)}</h2>
+          {order.transferRef ? (
+            <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+              <dt className="text-stone-500">Opérateur</dt><dd className="font-medium">{order.transferOperator}</dd>
+              <dt className="text-stone-500">Envoyé depuis</dt><dd className="font-medium">{order.transferPhone}</dd>
+              <dt className="text-stone-500">Référence</dt><dd className="break-all font-mono font-medium">{order.transferRef}</dd>
+              {order.transferAt && <><dt className="text-stone-500">Signalé le</dt><dd>{formatDate(order.transferAt)}</dd></>}
+            </dl>
+          ) : (
+            <p className="mt-2 text-sm text-stone-600">Le client n&apos;a pas encore indiqué de référence de transfert.</p>
+          )}
+          <p className="mt-3 text-xs text-stone-600">Vérifiez sur votre téléphone que vous avez bien reçu ce montant avec cette référence avant de valider.</p>
+          <form action={updateOrderStatus} className="mt-3">
+            <input type="hidden" name="id" value={order.id} />
+            <input type="hidden" name="status" value="payee" />
+            <button className="btn">✓ Paiement reçu</button>
+          </form>
+        </section>
+      )}
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <section className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
           <h2 className="font-medium">Articles</h2>

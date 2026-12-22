@@ -34,7 +34,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
             </div>
             <div className="space-y-1">
               <p className="font-medium text-stone-900">Paiement sécurisé</p>
-              <p>Carte bancaire ou paiement à la livraison</p>
+              <p>Mobile Money, carte bancaire ou paiement à la livraison</p>
             </div>
           </div>
           <p className="pb-6 text-center text-xs text-stone-400">© {new Date().getFullYear()} {SHOP_NAME}</p>

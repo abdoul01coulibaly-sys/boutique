@@ -7,6 +7,7 @@ import { CURRENCY, SITE_URL, shippingFor, toMajor } from "./config";
 import { getStripe, stripeEnabled } from "./stripe";
 import { cancelOrderAndRestock } from "./orders";
 import { cinetpayEnabled, createPayment, newMerchantTransactionId } from "./cinetpay";
+import { transferEnabled } from "./transfer";
 
 const schema = z.object({
   email: z.string().trim().email("Adresse e-mail invalide"),
@@ -17,7 +18,7 @@ const schema = z.object({
   postalCode: z.string().trim().min(2, "Code postal requis").max(12),
   country: z.string().trim().min(2, "Pays requis"),
   notes: z.string().trim().max(500).optional(),
-  paymentMethod: z.enum(["stripe", "mobile", "livraison"]),
+  paymentMethod: z.enum(["stripe", "mobile", "transfert", "livraison"]),
   items: z
     .array(z.object({ variantId: z.string().min(1), quantity: z.number().int().min(1).max(20) }))
     .min(1, "Votre panier est vide"),
@@ -63,6 +64,9 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const data = parsed.data;
   if (data.paymentMethod === "stripe" && !stripeEnabled) {
     return { error: "Le paiement par carte n'est pas disponible pour le moment." };
+  }
+  if (data.paymentMethod === "transfert" && !transferEnabled()) {
+    return { error: "Le paiement par transfert Mobile Money n'est pas disponible pour le moment." };
   }
   if (data.paymentMethod === "mobile" && !cinetpayEnabled) {
     return { error: "Le paiement Mobile Money n'est pas disponible pour le moment." };

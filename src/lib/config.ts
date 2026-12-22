@@ -54,7 +54,8 @@ export const ORDER_STATUSES: Record<string, { label: string; className: string }
 };
 
 export const PAYMENT_LABELS: Record<string, string> = {
-  mobile: "Mobile Money",
+  mobile: "Mobile Money (CinetPay)",
+  transfert: "Transfert Mobile Money",
   stripe: "Carte (Stripe)",
   livraison: "À la livraison",
 };

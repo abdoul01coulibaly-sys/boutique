@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { formatPrice, ORDER_STATUSES } from "@/lib/config";
 import { ClearCart } from "./clear-cart";
 import { syncMobilePayment } from "@/lib/orders";
+import { mobileAccounts, transferHolder } from "@/lib/transfer";
+import { TransferBox } from "./transfer-box";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Merci pour votre commande" };
@@ -28,6 +30,8 @@ export default async function Confirmation({ params, searchParams }: {
       <p className="mt-4 text-stone-600">
         {order.paymentMethod === "livraison"
           ? "Votre commande est enregistrée. Vous la réglerez à la livraison."
+          : order.paymentMethod === "transfert" && order.status === "en_attente"
+            ? "Votre commande est enregistrée. Il ne reste plus qu'à la régler par Mobile Money (voir ci-dessous)."
           : order.status === "annulee"
             ? "Le paiement n'a pas abouti et la commande a été annulée. Vous pouvez recommencer depuis votre panier."
           : order.status === "payee"
@@ -37,6 +41,16 @@ export default async function Confirmation({ params, searchParams }: {
               : "Votre commande est en attente de paiement."}
       </p>
       <p className="mt-2 text-sm text-stone-500">Conservez ce numéro pour toute question. Contact : {order.email}.</p>
+
+      {order.paymentMethod === "transfert" && order.status === "en_attente" && (
+        <TransferBox
+          orderId={order.id}
+          amount={formatPrice(order.total)}
+          accounts={mobileAccounts()}
+          holder={transferHolder()}
+          declared={order.transferRef ? { operator: order.transferOperator ?? "", phone: order.transferPhone ?? "", reference: order.transferRef } : null}
+        />
+      )}
 
       <div className="mt-8 rounded-xl bg-white p-6 ring-1 ring-stone-200">
         <div className="flex items-center justify-between">
