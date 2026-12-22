@@ -30,7 +30,7 @@ export default async function Dashboard() {
           </div>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
         <section className="rounded-xl bg-white ring-1 ring-stone-200">
           <div className="flex items-center justify-between border-b border-stone-200 p-4">
             <h2 className="font-medium">Dernières commandes</h2>

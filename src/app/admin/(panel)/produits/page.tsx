@@ -11,8 +11,8 @@ export default async function ProductsPage() {
         <h1 className="font-serif text-3xl">Produits</h1>
         <Link href="/admin/produits/nouveau" className="btn">+ Nouveau produit</Link>
       </div>
-      <div className="overflow-hidden rounded-xl bg-white ring-1 ring-stone-200">
-        <table className="w-full text-left text-sm">
+      <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200">
+        <table className="w-full min-w-[600px] text-left text-sm">
           <thead className="border-b border-stone-200 text-xs uppercase text-stone-500">
             <tr><th className="p-3">Produit</th><th className="p-3">Catégorie</th><th className="p-3">Prix</th><th className="p-3">Stock</th><th className="p-3">Statut</th></tr>
           </thead>

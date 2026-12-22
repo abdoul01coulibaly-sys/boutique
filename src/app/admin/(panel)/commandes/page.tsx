@@ -25,9 +25,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         {Object.entries(ORDER_STATUSES).map(([k, s]) => (
           <Link key={k} href={`/admin/commandes?statut=${k}`} className={`rounded-full px-3 py-1 ${statut === k ? "bg-stone-900 text-white" : "bg-white ring-1 ring-stone-200"}`}>{s.label}</Link>
         ))}
-        <form className="ml-auto flex gap-2">
+        <form className="flex w-full gap-2 sm:ml-auto sm:w-auto">
           {statut && <input type="hidden" name="statut" value={statut} />}
-          <input name="q" defaultValue={q} placeholder="N°, nom ou e-mail" className="input w-56" />
+          <input name="q" defaultValue={q} placeholder="N°, nom ou e-mail" className="input sm:w-56" />
           <button className="btn">Chercher</button>
         </form>
       </div>

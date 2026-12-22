@@ -90,3 +90,14 @@ model OrderItem {
   unitPrice   Int
   quantity    Int
 }
+
+/// Photo envoyée depuis l'administration (stockée dans la base)
+model Image {
+  id        String   @id @default(cuid())
+  data      Bytes
+  mimeType  String
+  size      Int
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+}

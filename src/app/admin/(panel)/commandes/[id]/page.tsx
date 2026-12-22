@@ -17,7 +17,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <h1 className="font-serif text-3xl">Commande #{order.number}</h1>
           <p className="text-sm text-stone-500">{formatDate(order.createdAt)} · {order.paymentMethod === "stripe" ? "Carte (Stripe)" : "Paiement à la livraison"}</p>
         </div>
-        <form key={order.status} action={updateOrderStatus} className="flex items-center gap-2">
+        <form key={order.status} action={updateOrderStatus} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="id" value={order.id} />
           <StatusBadge status={order.status} />
           <select name="status" defaultValue={order.status} className="input w-40">
@@ -28,7 +28,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
       </div>
       <p className="text-xs text-stone-500">Passer une commande en « Annulée » remet ses articles en stock.</p>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
         <section className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
           <h2 className="font-medium">Articles</h2>
           <table className="mt-3 w-full text-sm">

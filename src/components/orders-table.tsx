@@ -6,7 +6,8 @@ import { StatusBadge } from "./status-badge";
 export function OrdersTable({ orders }: { orders: (Order & { _count: { items: number } })[] }) {
   if (orders.length === 0) return <p className="p-6 text-sm text-stone-500">Aucune commande.</p>;
   return (
-    <table className="w-full text-left text-sm">
+    <div className="overflow-x-auto">
+    <table className="w-full min-w-[640px] text-left text-sm">
       <thead className="border-b border-stone-200 text-xs uppercase text-stone-500">
         <tr><th className="p-3">N°</th><th className="p-3">Date</th><th className="p-3">Client</th><th className="p-3">Paiement</th><th className="p-3">Statut</th><th className="p-3 text-right">Total</th></tr>
       </thead>
@@ -23,5 +24,6 @@ export function OrdersTable({ orders }: { orders: (Order & { _count: { items: nu
         ))}
       </tbody>
     </table>
+    </div>
   );
 }

@@ -98,10 +98,15 @@ Changez la devise **avant** de saisir vos produits : les prix enregistrés ne so
 
 Sans clé Stripe, seul le paiement à la livraison est proposé.
 
-## Images des produits
+## Photos des produits
 
-Les produits utilisent des URL d'images. Hébergez vos photos (Cloudinary, ou le dossier `public/` du dépôt) et collez les liens dans l'administration.
-Si vous mettez autant d'images que de couleurs, la n-ième image s'affiche quand on choisit la n-ième couleur.
+Dans l'administration, le bouton **« Ajouter des photos »** ouvre la photothèque ou l'appareil photo du téléphone.
+Les photos sont réduites à 1600 px sur l'appareil avant l'envoi (rapide même en 3G/4G), puis stockées dans la base de données. Aucun service supplémentaire n'est à configurer.
+Vercel les garde ensuite en cache : la base n'est lue qu'une fois par photo.
+
+- La **première** photo est l'image principale. Les flèches ← → changent l'ordre, et ✕ retire une photo.
+- Avec autant de photos que de couleurs, la n-ième photo s'affiche quand le client choisit la n-ième couleur.
+- On peut aussi ajouter une image par son adresse web.
 
 ## Structure
 
@@ -122,5 +127,4 @@ src/lib/config.ts            Devise, prix, livraison, statuts
 - E-mails de confirmation (Resend, Postmark…)
 - Comptes clients et historique des commandes
 - Codes promo
-- Envoi d'images depuis l'administration
 - Paiement mobile (Orange Money, Wave, M-Pesa…) via un agrégateur comme CinetPay ou PayDunya

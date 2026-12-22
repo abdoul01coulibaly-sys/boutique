@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveProduct, type ProductFormState } from "@/lib/admin-actions";
+import { ImageUploader } from "./image-uploader";
 
 type Variant = { id?: string; size: string; color: string; stock: number; sku?: string };
 
@@ -21,6 +22,8 @@ export type ProductFormValues = {
 export function ProductForm({ initial, categories }: { initial: ProductFormValues; categories: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState<ProductFormState, FormData>(saveProduct, {});
   const [variants, setVariants] = useState<Variant[]>(initial.variants.length ? initial.variants : [{ size: "M", color: "Unique", stock: 0 }]);
+  const [images, setImages] = useState<string[]>(initial.images.split("\n").map((x) => x.trim()).filter(Boolean));
+  const [uploading, setUploading] = useState(false);
   const [bulkSizes, setBulkSizes] = useState("XS, S, M, L, XL");
   const [bulkColor, setBulkColor] = useState("");
 
@@ -36,10 +39,10 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
   };
 
   return (
-    <form action={action} className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <form action={action} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="variants" value={JSON.stringify(variants)} />
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <section className="space-y-4 rounded-xl bg-white p-5 ring-1 ring-stone-200">
           <div>
             <label className="label" htmlFor="name">Nom *</label>
@@ -50,8 +53,9 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
             <textarea id="description" name="description" defaultValue={initial.description} rows={6} required className="input" />
           </div>
           <div>
-            <label className="label" htmlFor="images">Images (une URL par ligne, la première est l&apos;image principale)</label>
-            <textarea id="images" name="images" defaultValue={initial.images} rows={3} className="input font-mono text-xs" placeholder="https://…/photo.jpg" />
+            <p className="label">Photos</p>
+            <input type="hidden" name="images" value={images.join("\n")} />
+            <ImageUploader images={images} onChange={setImages} onBusyChange={setUploading} />
           </div>
         </section>
 
@@ -62,7 +66,7 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
             <div><label className="label">Couleur</label><input value={bulkColor} onChange={(e) => setBulkColor(e.target.value)} placeholder="ex. Noir" className="input w-36" /></div>
             <button type="button" onClick={addBulk} className="btn-outline">Générer</button>
           </div>
-          <table className="mt-4 w-full text-sm">
+          <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[460px] text-sm">
             <thead className="text-left text-xs uppercase text-stone-500">
               <tr><th className="pb-2">Taille</th><th className="pb-2">Couleur</th><th className="pb-2">Stock</th><th className="pb-2">SKU</th><th /></tr>
             </thead>
@@ -77,7 +81,7 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <button type="button" onClick={() => setVariants((vs) => [...vs, { size: "", color: vs.at(-1)?.color ?? "Unique", stock: 0 }])} className="btn-outline mt-2">+ Ligne</button>
         </section>
       </div>
@@ -101,7 +105,7 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked={initial.active} /> En ligne</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={initial.featured} /> Coup de cœur (page d&apos;accueil)</label>
         {state.error && <p className="rounded-md bg-rose-50 p-3 text-sm text-rose-800">{state.error}</p>}
-        <button className="btn w-full" disabled={pending}>{pending ? "Enregistrement…" : "Enregistrer"}</button>
+        <button className="btn w-full" disabled={pending || uploading}>{uploading ? "Photos en cours d'envoi…" : pending ? "Enregistrement…" : "Enregistrer"}</button>
       </aside>
     </form>
   );
