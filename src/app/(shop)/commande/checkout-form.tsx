@@ -18,7 +18,7 @@ function Field({ name, label, type = "text", errors, required = true, autoComple
   );
 }
 
-export function CheckoutForm({ stripeEnabled }: { stripeEnabled: boolean }) {
+export function CheckoutForm({ stripeEnabled, mobileEnabled }: { stripeEnabled: boolean; mobileEnabled: boolean }) {
   const { items, subtotal, ready } = useCart();
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
   const shipping = shippingFor(subtotal);
@@ -60,14 +60,20 @@ export function CheckoutForm({ stripeEnabled }: { stripeEnabled: boolean }) {
         <section>
           <h2 className="mb-4 font-medium">Paiement</h2>
           <div className="space-y-3">
+            {mobileEnabled && (
+              <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
+                <input type="radio" name="paymentMethod" value="mobile" defaultChecked />
+                <span><span className="font-medium">Mobile Money</span><br /><span className="text-sm text-stone-500">Orange Money, MTN, Moov, Wave… ou carte bancaire, via CinetPay</span></span>
+              </label>
+            )}
             {stripeEnabled && (
               <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
-                <input type="radio" name="paymentMethod" value="stripe" defaultChecked />
+                <input type="radio" name="paymentMethod" value="stripe" defaultChecked={!mobileEnabled} />
                 <span><span className="font-medium">Carte bancaire</span><br /><span className="text-sm text-stone-500">Paiement sécurisé par Stripe</span></span>
               </label>
             )}
             <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
-              <input type="radio" name="paymentMethod" value="livraison" defaultChecked={!stripeEnabled} />
+              <input type="radio" name="paymentMethod" value="livraison" defaultChecked={!stripeEnabled && !mobileEnabled} />
               <span><span className="font-medium">Paiement à la livraison</span><br /><span className="text-sm text-stone-500">Réglez à la réception de votre colis</span></span>
             </label>
           </div>

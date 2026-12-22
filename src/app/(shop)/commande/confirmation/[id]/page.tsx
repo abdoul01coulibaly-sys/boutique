@@ -3,6 +3,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatPrice, ORDER_STATUSES } from "@/lib/config";
 import { ClearCart } from "./clear-cart";
+import { syncMobilePayment } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Merci pour votre commande" };
@@ -13,18 +14,22 @@ export default async function Confirmation({ params, searchParams }: {
 }) {
   const { id } = await params;
   const { paiement } = await searchParams;
+  // Au retour de CinetPay, on demande le statut sans attendre la notification
+  if (paiement === "ok") await syncMobilePayment(id).catch(() => null);
   const order = await db.order.findUnique({ where: { id }, include: { items: true } });
   if (!order) notFound();
   const status = ORDER_STATUSES[order.status];
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16">
-      <ClearCart />
+      {order.status !== "annulee" && <ClearCart />}
       <p className="text-xs uppercase tracking-[0.3em] text-stone-500">Commande n° {order.number}</p>
       <h1 className="mt-3 font-serif text-4xl">Merci {order.name.split(" ")[0]} !</h1>
       <p className="mt-4 text-stone-600">
         {order.paymentMethod === "livraison"
           ? "Votre commande est enregistrée. Vous la réglerez à la livraison."
+          : order.status === "annulee"
+            ? "Le paiement n'a pas abouti et la commande a été annulée. Vous pouvez recommencer depuis votre panier."
           : order.status === "payee"
             ? "Votre paiement a bien été reçu."
             : paiement === "ok"

@@ -6,6 +6,7 @@ import { db } from "./db";
 import { CURRENCY, SITE_URL, shippingFor, toMajor } from "./config";
 import { getStripe, stripeEnabled } from "./stripe";
 import { cancelOrderAndRestock } from "./orders";
+import { cinetpayEnabled, createPayment, newMerchantTransactionId } from "./cinetpay";
 
 const schema = z.object({
   email: z.string().trim().email("Adresse e-mail invalide"),
@@ -16,7 +17,7 @@ const schema = z.object({
   postalCode: z.string().trim().min(2, "Code postal requis").max(12),
   country: z.string().trim().min(2, "Pays requis"),
   notes: z.string().trim().max(500).optional(),
-  paymentMethod: z.enum(["stripe", "livraison"]),
+  paymentMethod: z.enum(["stripe", "mobile", "livraison"]),
   items: z
     .array(z.object({ variantId: z.string().min(1), quantity: z.number().int().min(1).max(20) }))
     .min(1, "Votre panier est vide"),
@@ -62,6 +63,9 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const data = parsed.data;
   if (data.paymentMethod === "stripe" && !stripeEnabled) {
     return { error: "Le paiement par carte n'est pas disponible pour le moment." };
+  }
+  if (data.paymentMethod === "mobile" && !cinetpayEnabled) {
+    return { error: "Le paiement Mobile Money n'est pas disponible pour le moment." };
   }
 
   // Regroupe les éventuels doublons
@@ -134,6 +138,30 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     if (e instanceof StockError) return { error: e.message };
     console.error(e);
     return { error: "Une erreur est survenue, veuillez réessayer." };
+  }
+
+  if (data.paymentMethod === "mobile") {
+    let url: string;
+    try {
+      // L'identifiant est enregistré avant l'appel, pour que la notification retrouve toujours la commande
+      const ref = newMerchantTransactionId(order.number);
+      await db.order.update({ where: { id: order.id }, data: { paymentRef: ref } });
+      const payment = await createPayment({
+        merchantTransactionId: ref,
+        orderId: order.id,
+        orderNumber: order.number,
+        amount: order.total,
+        name: order.name,
+        email: order.email,
+      });
+      await db.order.update({ where: { id: order.id }, data: { paymentToken: payment.notifyToken } });
+      url = payment.paymentUrl;
+    } catch (e) {
+      console.error("CinetPay :", e);
+      await cancelOrderAndRestock(order.id);
+      return { error: "Impossible d'ouvrir le paiement Mobile Money pour le moment. Réessayez ou choisissez le paiement à la livraison." };
+    }
+    redirect(url);
   }
 
   if (data.paymentMethod === "stripe") {

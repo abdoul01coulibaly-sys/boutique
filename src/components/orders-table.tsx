@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Order } from "@prisma/client";
-import { formatDate, formatPrice } from "@/lib/config";
+import { formatDate, formatPrice, PAYMENT_LABELS } from "@/lib/config";
 import { StatusBadge } from "./status-badge";
 
 export function OrdersTable({ orders }: { orders: (Order & { _count: { items: number } })[] }) {
@@ -17,7 +17,7 @@ export function OrdersTable({ orders }: { orders: (Order & { _count: { items: nu
             <td className="p-3"><Link href={`/admin/commandes/${o.id}`} className="font-medium underline">#{o.number}</Link></td>
             <td className="p-3 text-stone-500">{formatDate(o.createdAt)}</td>
             <td className="p-3">{o.name}<br /><span className="text-xs text-stone-500">{o.email}</span></td>
-            <td className="p-3">{o.paymentMethod === "stripe" ? "Carte" : "À la livraison"}</td>
+            <td className="p-3">{PAYMENT_LABELS[o.paymentMethod] ?? o.paymentMethod}</td>
             <td className="p-3"><StatusBadge status={o.status} /></td>
             <td className="p-3 text-right font-medium">{formatPrice(o.total)}</td>
           </tr>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { formatDate, formatPrice, ORDER_STATUSES } from "@/lib/config";
+import { formatDate, formatPrice, ORDER_STATUSES, PAYMENT_LABELS } from "@/lib/config";
 import { updateOrderStatus } from "@/lib/admin-actions";
 import { StatusBadge } from "@/components/status-badge";
 
@@ -15,7 +15,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl">Commande #{order.number}</h1>
-          <p className="text-sm text-stone-500">{formatDate(order.createdAt)} · {order.paymentMethod === "stripe" ? "Carte (Stripe)" : "Paiement à la livraison"}</p>
+          <p className="text-sm text-stone-500">{formatDate(order.createdAt)} · {PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</p>
         </div>
         <form key={order.status} action={updateOrderStatus} className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="id" value={order.id} />
@@ -59,6 +59,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           </div>
           {order.notes && <div><h2 className="font-medium">Instructions</h2><p className="mt-1 whitespace-pre-line">{order.notes}</p></div>}
           {order.stripeSessionId && <p className="break-all text-xs text-stone-400">Stripe : {order.stripeSessionId}</p>}
+          {order.paymentRef && <p className="break-all text-xs text-stone-400">Référence CinetPay : {order.paymentRef}</p>}
         </section>
       </div>
     </div>

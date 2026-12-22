@@ -52,3 +52,9 @@ export const ORDER_STATUSES: Record<string, { label: string; className: string }
   livree: { label: "Livrée", className: "bg-stone-200 text-stone-800" },
   annulee: { label: "Annulée", className: "bg-rose-100 text-rose-800" },
 };
+
+export const PAYMENT_LABELS: Record<string, string> = {
+  mobile: "Mobile Money",
+  stripe: "Carte (Stripe)",
+  livraison: "À la livraison",
+};

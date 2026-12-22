@@ -13,7 +13,7 @@ Application de vente en ligne complète, en français, avec devise configurable.
 - Catalogue : filtre par catégorie, recherche, tri (nouveautés, prix, nom)
 - Fiche produit : galerie, choix couleur et taille, stock en temps réel, prix barré en promo
 - Panier persistant (dans le navigateur), livraison offerte au-delà d'un seuil
-- Commande : paiement par carte (Stripe) ou à la livraison
+- Commande : paiement Mobile Money (Orange Money, MTN, Moov, Wave… via CinetPay), par carte (Stripe) ou à la livraison
 - Page de confirmation de commande
 
 **Côté administration (`/admin`)**
@@ -85,10 +85,26 @@ Après une modification de `prisma/schema.prisma`, lancez `npm run db:migrate` p
 | `NEXT_PUBLIC_FREE_SHIPPING_FROM` | Seuil de livraison offerte (`0` pour le désactiver) |
 | `DATABASE_URL` / `DATABASE_URL_UNPOOLED` | Connexion PostgreSQL (fournies par Neon) |
 | `ADMIN_PASSWORD` / `SESSION_SECRET` | Accès à l'administration. En production, un mot de passe faible est refusé. |
+| `CINETPAY_API_KEY` / `CINETPAY_API_PASSWORD` | Paiement Mobile Money (facultatif) |
+| `CINETPAY_ENV` | `sandbox` (tests, par défaut) ou `production` (vrais paiements) |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Paiement par carte (facultatif) |
 
 Les montants sont stockés en unités mineures (centimes) ; les devises sans décimales comme le franc CFA sont gérées automatiquement.
 Changez la devise **avant** de saisir vos produits : les prix enregistrés ne sont pas convertis.
+
+## Activer le paiement Mobile Money (CinetPay)
+
+CinetPay regroupe Orange Money, MTN Mobile Money, Moov Money, Wave et la carte bancaire dans une seule page de paiement. Il fonctionne dans 15 pays d'Afrique : Côte d'Ivoire, Sénégal, Mali, Burkina Faso, Togo, Bénin, Niger, Cameroun, Gabon, Congo, RD Congo, Guinée, Tchad, Centrafrique et Guinée équatoriale.
+
+1. Créez un compte marchand sur cinetpay.com. **Un compte correspond à un pays** : la devise de la boutique (`NEXT_PUBLIC_CURRENCY`) doit être celle de ce pays (XOF, XAF, GNF ou CDF).
+2. Dans votre espace CinetPay, récupérez votre **clé API** (`api_key`) et votre **mot de passe API** (`api_password`).
+3. Sur Vercel, dans *Settings → Environment Variables*, ajoutez `CINETPAY_API_KEY` et `CINETPAY_API_PASSWORD`. Ajoutez aussi `CINETPAY_ENV` avec la valeur `sandbox` pour tester, puis `production` pour encaisser réellement.
+4. **Redeploy.** L'option « Mobile Money » apparaît alors à la commande et devient le choix par défaut.
+
+Fonctionnement :
+- La commande est créée et le stock réservé, puis le client est redirigé vers la page de paiement CinetPay.
+- CinetPay prévient la boutique (`/api/cinetpay/notify`). La boutique **redemande toujours le statut à CinetPay** et n'utilise jamais le statut contenu dans la notification. Un paiement réussi passe la commande en « Payée ».
+- Un paiement échoué ou expiré annule la commande et remet les articles en stock. Le panier du client est conservé pour qu'il puisse réessayer.
 
 ## Activer le paiement par carte (Stripe)
 
