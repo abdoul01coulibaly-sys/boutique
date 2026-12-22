@@ -5,11 +5,12 @@ import { OrdersTable } from "@/components/orders-table";
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ statut?: string; q?: string }> }) {
   const { statut, q } = await searchParams;
-  const num = q && /^\d+$/.test(q) ? Number(q.replace("#", "")) : undefined;
+  const digits = q?.replace("#", "");
+  const num = digits && /^\d+$/.test(digits) ? Number(digits) : undefined;
   const orders = await db.order.findMany({
     where: {
       ...(statut ? { status: statut } : {}),
-      ...(q ? { OR: [{ email: { contains: q } }, { name: { contains: q } }, ...(num ? [{ number: num }] : [])] } : {}),
+      ...(q ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { name: { contains: q, mode: "insensitive" as const } }, ...(num ? [{ number: num }] : [])] } : {}),
     },
     orderBy: { createdAt: "desc" },
     take: 200,

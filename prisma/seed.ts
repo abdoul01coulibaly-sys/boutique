@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import { mkdirSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { join } from "path";
 import { toMinor } from "../src/lib/config";
 
@@ -22,16 +22,31 @@ function svg(shape: string, bg: string, fg: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 450"><rect width="340" height="450" fill="${bg}"/><g transform="translate(0,40)"><path d="${path}" fill="${fg}" stroke="${fg}" stroke-width="6" stroke-linejoin="round" fill-rule="evenodd"/></g></svg>`;
 }
 
+function writeIfMissing(file: string, content: string) {
+  try {
+    if (!existsSync(file)) writeFileSync(file, content);
+  } catch {
+    // Système de fichiers en lecture seule (ex. Vercel) : les images sont déjà dans le dépôt
+  }
+}
+
 function image(name: string, shape: string, bg: string, fg: string) {
-  writeFileSync(join(IMG_DIR, `${name}.svg`), svg(shape, bg, fg));
+  writeIfMissing(join(IMG_DIR, `${name}.svg`), svg(shape, bg, fg));
   return `/produits/${name}.svg`;
 }
 
 const SIZES = ["XS", "S", "M", "L", "XL"];
 
 async function main() {
-  mkdirSync(IMG_DIR, { recursive: true });
-  writeFileSync(
+  // --si-vide : ne fait rien si la boutique contient déjà des produits (utilisé à chaque déploiement)
+  if (process.argv.includes("--si-vide") && (await db.product.count()) > 0) {
+    console.log("Boutique déjà remplie : données de démo ignorées.");
+    return;
+  }
+  try {
+    mkdirSync(IMG_DIR, { recursive: true });
+  } catch {}
+  writeIfMissing(
     join(IMG_DIR, "hero.svg"),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#d9cbb8"/><circle cx="290" cy="130" r="80" fill="#c4ae92"/><g transform="translate(30,90)">${`<path d="${SHAPES.robe}" fill="#7a3e2e"/>`}</g></svg>`,
   );

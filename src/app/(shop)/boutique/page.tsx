@@ -28,7 +28,7 @@ export default async function Catalogue({
       where: {
         active: true,
         ...(categorie ? { category: { slug: categorie } } : {}),
-        ...(q ? { OR: [{ name: { contains: q } }, { description: { contains: q } }] } : {}),
+        ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { description: { contains: q, mode: "insensitive" as const } }] } : {}),
       },
       include: { variants: true, category: true },
       orderBy: sort.orderBy,

@@ -34,9 +34,6 @@ yarn-error.log*
 .env*
 !.env.example
 
-# base SQLite locale
-prisma/*.db
-prisma/*.db-journal
 
 # vercel
 .vercel

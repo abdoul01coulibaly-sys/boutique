@@ -4,11 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "./db";
-import { checkPassword, createSession, destroySession, requireAdmin } from "./auth";
+import { adminConfigProblem, checkPassword, createSession, destroySession, requireAdmin } from "./auth";
 import { ORDER_STATUSES, toMinor } from "./config";
 import { slugify } from "./slug";
 
 export async function login(_prev: { error?: string }, formData: FormData): Promise<{ error?: string }> {
+  const problem = adminConfigProblem();
+  if (problem) return { error: problem };
   if (!checkPassword(String(formData.get("password") || ""))) {
     await new Promise((r) => setTimeout(r, 600));
     return { error: "Mot de passe incorrect" };

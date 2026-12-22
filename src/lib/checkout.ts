@@ -26,6 +26,18 @@ export type CheckoutState = { error?: string; fieldErrors?: Record<string, strin
 
 class StockError extends Error {}
 
+/** Deux commandes simultanées peuvent viser le même numéro : on réessaie dans ce cas. */
+async function withRetryOnConflict<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code !== "P2002" || i >= attempts) throw e;
+    }
+  }
+}
+
 export async function placeOrder(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
   let items: unknown;
   try {
@@ -58,7 +70,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
 
   let order;
   try {
-    order = await db.$transaction(async (tx) => {
+    order = await withRetryOnConflict(() => db.$transaction(async (tx) => {
       const variants = await tx.variant.findMany({
         where: { id: { in: [...qtyByVariant.keys()] } },
         include: { product: true },
@@ -117,7 +129,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
         },
         include: { items: true },
       });
-    });
+    }));
   } catch (e) {
     if (e instanceof StockError) return { error: e.message };
     console.error(e);

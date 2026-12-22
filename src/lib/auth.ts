@@ -22,9 +22,22 @@ function safeEqual(a: string, b: string) {
   return ba.length === bb.length && timingSafeEqual(ba, bb);
 }
 
+export const WEAK_PASSWORDS = ["changez-moi", "admin", "password", "motdepasse"];
+
+export function adminConfigProblem(): string | null {
+  const pw = process.env.ADMIN_PASSWORD;
+  if (!pw) return "ADMIN_PASSWORD n'est pas défini.";
+  if (process.env.NODE_ENV === "production" && (pw.length < 10 || WEAK_PASSWORDS.includes(pw))) {
+    return "Le mot de passe d'administration est trop faible : choisissez un ADMIN_PASSWORD d'au moins 10 caractères.";
+  }
+  const s = process.env.SESSION_SECRET;
+  if (!s || s.length < 16) return "SESSION_SECRET doit faire au moins 16 caractères.";
+  return null;
+}
+
 export function checkPassword(password: string) {
   const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return false;
+  if (!expected || adminConfigProblem()) return false;
   return safeEqual(sign(password), sign(expected));
 }
 

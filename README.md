@@ -2,7 +2,7 @@
 
 Application de vente en ligne complète, en français, avec devise configurable.
 
-**Pile technique :** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Prisma (SQLite en local) · Stripe Checkout
+**Pile technique :** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Prisma (PostgreSQL) · Stripe Checkout
 
 ![Accueil](docs/captures/accueil.png)
 
@@ -28,17 +28,51 @@ Application de vente en ligne complète, en français, avec devise configurable.
 - Une commande annulée (par l'admin, ou une session Stripe expirée ou échouée) remet ses articles en stock
 - Webhook Stripe signé pour valider les paiements
 
-## Démarrage
+## Mettre la boutique en ligne (Vercel + Neon, gratuit pour commencer)
+
+1. **Créer un compte Vercel** sur vercel.com, avec « Continue with GitHub ».
+2. **Importer le projet** : *Add New… → Project*, choisissez le dépôt `boutique`, puis **Import**.
+   Ne cliquez pas encore sur *Deploy* : ouvrez **Environment Variables** et ajoutez :
+
+   | Nom | Valeur |
+   |---|---|
+   | `ADMIN_PASSWORD` | votre mot de passe admin (10 caractères minimum) |
+   | `SESSION_SECRET` | une longue suite de caractères aléatoires (32 ou plus) |
+   | `NEXT_PUBLIC_SHOP_NAME` | le nom de votre boutique |
+   | `NEXT_PUBLIC_CURRENCY` | `CAD`, `CHF`, `XOF`, `XAF`, `MAD`… |
+   | `NEXT_PUBLIC_LOCALE` | `fr-CA`, `fr-CH`, `fr-SN`, `fr-CI`, `fr-CM`, `fr-MA`… |
+   | `NEXT_PUBLIC_SHIPPING_FLAT` | frais de livraison, ex. `12` |
+   | `NEXT_PUBLIC_FREE_SHIPPING_FROM` | seuil de livraison offerte, ex. `100` (`0` = jamais) |
+
+   Lancez ensuite **Deploy**. Ce premier déploiement **échoue, c'est normal** : il n'y a pas encore de base de données.
+3. **Ajouter la base de données** : dans le projet Vercel, onglet **Storage → Create Database → Neon (Serverless Postgres)**.
+   Choisissez la région la plus proche de vos clients, puis reliez la base au projet. Vercel ajoute tout seul `DATABASE_URL` et `DATABASE_URL_UNPOOLED`.
+4. **Redéployer** : onglet **Deployments**, menu « ⋯ » du dernier déploiement, puis **Redeploy**.
+   Le build crée les tables et charge les produits de démo, une seule fois, quand la base est vide.
+5. Votre boutique est en ligne à l'adresse `https://<projet>.vercel.app`. L'administration se trouve sur `/admin`.
+
+Ensuite, **chaque envoi sur la branche `main` de GitHub met le site à jour automatiquement.**
+
+Pour utiliser votre propre nom de domaine : **Settings → Domains** dans Vercel.
+
+> ⚠️ `npm run db:seed` **efface toutes les données** (produits et commandes) pour recharger la démo. Ne le lancez jamais sur la base de production.
+> Pour retirer les produits de démo, supprimez-les depuis `/admin/produits`.
+
+## Développement sur votre ordinateur
+
+Il vous faut Node.js 20 ou plus récent et une base PostgreSQL : soit installée localement, soit une base Neon gratuite (copiez ses deux URL dans `.env`).
 
 ```bash
 npm install
 cp .env.example .env      # puis adaptez les valeurs
-npm run setup             # crée la base et charge les produits de démo
+npm run setup             # crée les tables et charge les produits de démo
 npm run dev
 ```
 
 - Boutique : http://localhost:3000
 - Administration : http://localhost:3000/admin (mot de passe : `ADMIN_PASSWORD` dans `.env`)
+
+Après une modification de `prisma/schema.prisma`, lancez `npm run db:migrate` pour créer la migration correspondante. Elle sera appliquée automatiquement au prochain déploiement.
 
 ## Configuration (`.env`)
 
@@ -49,7 +83,8 @@ npm run dev
 | `NEXT_PUBLIC_LOCALE` | Format des prix et des dates : `fr-CA`, `fr-CH`, `fr-SN`, `fr-CM`, `fr-MA`… |
 | `NEXT_PUBLIC_SHIPPING_FLAT` | Frais de livraison (ex. `12`) |
 | `NEXT_PUBLIC_FREE_SHIPPING_FROM` | Seuil de livraison offerte (`0` pour le désactiver) |
-| `ADMIN_PASSWORD` / `SESSION_SECRET` | Accès à l'administration (**à changer**) |
+| `DATABASE_URL` / `DATABASE_URL_UNPOOLED` | Connexion PostgreSQL (fournies par Neon) |
+| `ADMIN_PASSWORD` / `SESSION_SECRET` | Accès à l'administration. En production, un mot de passe faible est refusé. |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Paiement par carte (facultatif) |
 
 Les montants sont stockés en unités mineures (centimes) ; les devises sans décimales comme le franc CFA sont gérées automatiquement.
@@ -59,20 +94,20 @@ Changez la devise **avant** de saisir vos produits : les prix enregistrés ne so
 
 1. Créez un compte sur stripe.com et copiez la clé secrète (`sk_test_…`) dans `STRIPE_SECRET_KEY`.
 2. En local, transférez les webhooks : `stripe listen --forward-to localhost:3000/api/stripe/webhook`, puis copiez le secret affiché (`whsec_…`) dans `STRIPE_WEBHOOK_SECRET`.
-3. En production, créez un webhook vers `https://votre-domaine/api/stripe/webhook` avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` et `checkout.session.expired`.
+3. En production, ajoutez ces deux clés dans *Settings → Environment Variables* sur Vercel, puis créez dans Stripe un webhook vers `https://votre-domaine/api/stripe/webhook` avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` et `checkout.session.expired`.
 
 Sans clé Stripe, seul le paiement à la livraison est proposé.
 
-## Mise en production
+## Images des produits
 
-- **Base de données :** SQLite convient pour un seul serveur (VPS). Sur Vercel ou un autre hébergeur sans disque persistant, passez à PostgreSQL : mettez `provider = "postgresql"` dans `prisma/schema.prisma`, renseignez `DATABASE_URL`, puis lancez `npx prisma db push`.
-- **Images :** les produits utilisent des URL d'images. Hébergez vos photos (Cloudinary, S3, ou le dossier `public/`) et collez les liens dans l'administration. Si vous mettez autant d'images que de couleurs, la n-ième image s'affiche quand on choisit la n-ième couleur.
-- Renseignez `NEXT_PUBLIC_SITE_URL` avec votre vrai domaine.
+Les produits utilisent des URL d'images. Hébergez vos photos (Cloudinary, ou le dossier `public/` du dépôt) et collez les liens dans l'administration.
+Si vous mettez autant d'images que de couleurs, la n-ième image s'affiche quand on choisit la n-ième couleur.
 
 ## Structure
 
 ```
 prisma/schema.prisma         Modèle de données (produits, déclinaisons, commandes)
+prisma/migrations/           Migrations SQL appliquées à chaque déploiement
 prisma/seed.ts               Produits de démonstration
 src/app/(shop)/              Pages de la boutique
 src/app/admin/               Administration

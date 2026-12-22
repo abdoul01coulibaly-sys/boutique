@@ -1,7 +1,10 @@
 export const SHOP_NAME = process.env.NEXT_PUBLIC_SHOP_NAME || "Ma Boutique";
 export const CURRENCY = (process.env.NEXT_PUBLIC_CURRENCY || "CAD").toUpperCase();
 export const LOCALE = process.env.NEXT_PUBLIC_LOCALE || "fr-CA";
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+  "http://localhost:3000";
 
 /** Nombre de décimales de la devise (2 pour CAD/CHF, 0 pour XOF/XAF...). */
 export const CURRENCY_DECIMALS =
