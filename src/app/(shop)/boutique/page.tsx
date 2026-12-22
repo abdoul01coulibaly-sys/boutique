@@ -5,7 +5,7 @@ import { toCard } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Boutique" };
+export const metadata = { title: "Collections" };
 
 const SORTS: Record<string, { label: string; orderBy: Prisma.ProductOrderByWithRelationInput }> = {
   nouveautes: { label: "Nouveautés", orderBy: { createdAt: "desc" } },
@@ -43,35 +43,38 @@ export default async function Catalogue({
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-serif text-4xl">Boutique</h1>
+    <div className="mx-auto max-w-7xl px-6 py-14">
+      <div className="text-center">
+        <p className="surtitre">Collections</p>
+        <h1 className="mt-3 font-serif text-5xl">{categories.find((c) => c.slug === categorie)?.name ?? "Toutes nos pièces"}</h1>
+      </div>
 
-      <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap gap-2 text-sm">
-          <Link href={qs({ categorie: undefined })} className={`rounded-full border px-4 py-1.5 ${!categorie ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"}`}>
+      <div className="mt-10 flex flex-col gap-4 border-y border-stone-300/70 py-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-[11px] uppercase tracking-[0.2em]">
+          <Link href={qs({ categorie: undefined })} className={`pb-1 ${!categorie ? "border-b border-noir text-noir" : "text-stone-500 hover:text-noir"}`}>
             Tout
           </Link>
           {categories.map((c) => (
-            <Link key={c.id} href={qs({ categorie: c.slug })} className={`rounded-full border px-4 py-1.5 ${categorie === c.slug ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"}`}>
+            <Link key={c.id} href={qs({ categorie: c.slug })} className={`pb-1 ${categorie === c.slug ? "border-b border-noir text-noir" : "text-stone-500 hover:text-noir"}`}>
               {c.name}
             </Link>
           ))}
         </div>
         <form className="flex gap-2" action="/boutique">
           {categorie && <input type="hidden" name="categorie" value={categorie} />}
-          <input name="q" defaultValue={q} placeholder="Rechercher…" className="input w-48" />
-          <select name="tri" defaultValue={tri} className="input w-44">
+          <input name="q" defaultValue={q} placeholder="Rechercher…" className="input w-full md:w-48" />
+          <select name="tri" defaultValue={tri} className="input w-40">
             {Object.entries(SORTS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
           </select>
           <button className="btn">OK</button>
         </form>
       </div>
 
-      <p className="mt-6 text-sm text-stone-500">{products.length} article{products.length > 1 ? "s" : ""}</p>
-      <div className="mt-4 grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
+      <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-stone-500">{products.length} pièce{products.length > 1 ? "s" : ""}</p>
+      <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-4">
         {products.map((p) => <ProductCard key={p.id} p={toCard(p)} />)}
       </div>
-      {products.length === 0 && <p className="mt-10 text-stone-500">Aucun article ne correspond à votre recherche.</p>}
+      {products.length === 0 && <p className="mt-10 text-stone-500">Aucune pièce ne correspond à votre recherche.</p>}
     </div>
   );
 }

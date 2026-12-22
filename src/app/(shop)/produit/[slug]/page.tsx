@@ -24,9 +24,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const images = parseImages(p.images);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <nav className="mb-6 text-sm text-stone-500">
-        <Link href="/boutique" className="hover:underline">Boutique</Link>
+    <div className="mx-auto max-w-7xl px-6 py-12">
+      <nav className="mb-8 text-[11px] uppercase tracking-[0.2em] text-stone-500">
+        <Link href="/boutique" className="hover:underline">Collections</Link>
         {p.category && (
           <> / <Link href={`/boutique?categorie=${p.category.slug}`} className="hover:underline">{p.category.name}</Link></>
         )}
@@ -36,9 +36,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         images={images}
         variants={p.variants.map((v) => ({ id: v.id, size: v.size, color: v.color, stock: v.stock }))}
       >
-        <h1 className="font-serif text-4xl">{p.name}</h1>
-        <Price amount={p.price} compareAt={p.compareAt} className="mt-3 block text-xl" />
-        <p className="mt-6 whitespace-pre-line leading-relaxed text-stone-600">{p.description}</p>
+        {p.category && <p className="surtitre">{p.category.name}</p>}
+        <h1 className="mt-3 font-serif text-4xl font-medium leading-tight sm:text-5xl">{p.name}</h1>
+        <Price amount={p.price} compareAt={p.compareAt} className="mt-4 block text-lg tracking-wide" />
+        <div className="my-6 h-px w-12 bg-or" />
+        <p className="whitespace-pre-line leading-relaxed text-stone-600">{p.description}</p>
       </ProductView>
     </div>
   );

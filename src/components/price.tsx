@@ -5,7 +5,7 @@ export function Price({ amount, compareAt, className = "" }: { amount: number; c
     <span className={className}>
       {compareAt && compareAt > amount ? (
         <>
-          <span className="text-rose-700">{formatPrice(amount)}</span>{" "}
+          <span>{formatPrice(amount)}</span>{" "}
           <s className="text-stone-400">{formatPrice(compareAt)}</s>
         </>
       ) : (

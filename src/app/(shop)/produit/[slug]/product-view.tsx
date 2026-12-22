@@ -21,7 +21,7 @@ export function ProductView({ product, images, variants, children }: {
   const [index, setIndex] = useState(linked && first ? colors.indexOf(first.color) : 0);
 
   return (
-    <div className="grid gap-10 md:grid-cols-2">
+    <div className="grid gap-10 md:grid-cols-2 md:gap-16">
       <ProductGallery images={images} name={product.name} index={index} onIndex={setIndex} />
       <div>
         {children}
@@ -31,10 +31,11 @@ export function ProductView({ product, images, variants, children }: {
           imageFor={imageFor}
           onColor={(c) => linked && setIndex(colors.indexOf(c))}
         />
-        <ul className="mt-10 space-y-2 border-t border-stone-200 pt-6 text-sm text-stone-600">
-          <li>✓ Livraison suivie à domicile</li>
-          <li>✓ Retours gratuits sous 30 jours</li>
-          <li>✓ Paiement sécurisé</li>
+        <ul className="mt-10 space-y-3 border-t border-stone-300/70 pt-6 text-sm text-stone-600">
+          <li className="flex gap-3"><span className="text-or">—</span>Garantie et certificat d&apos;authenticité</li>
+          <li className="flex gap-3"><span className="text-or">—</span>Livré dans son écrin, prêt à offrir</li>
+          <li className="flex gap-3"><span className="text-or">—</span>Livraison sécurisée et suivie</li>
+          <li className="flex gap-3"><span className="text-or">—</span>Mobile Money, carte ou paiement à la livraison</li>
         </ul>
       </div>
     </div>

@@ -7,6 +7,7 @@ import { useCart } from "@/components/cart-context";
 type V = { id: string; size: string; color: string; stock: number };
 
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "Unique"];
+const isUnique = (v: string) => v.toLowerCase() === "unique";
 const sortSizes = (a: string, b: string) => {
   const ia = SIZE_ORDER.indexOf(a), ib = SIZE_ORDER.indexOf(b);
   if (ia >= 0 && ib >= 0) return ia - ib;
@@ -40,13 +41,13 @@ export function AddToCart({
 
   return (
     <div className="mt-8 space-y-6">
-      {colors.length > 1 || colors[0] !== "Unique" ? (
+      {colors.length > 1 || !isUnique(colors[0]) ? (
         <div>
-          <p className="label">Couleur : <span className="font-normal">{color}</span></p>
-          <div className="flex flex-wrap gap-2">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-stone-500">Finition : <span className="text-stone-900">{color}</span></p>
+          <div className="mt-3 flex flex-wrap gap-2">
             {colors.map((c) => (
               <button key={c} onClick={() => { setColor(c); onColor?.(c); setAdded(false); }}
-                className={`rounded-md border px-4 py-2 text-sm ${c === color ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white hover:border-stone-900"}`}>
+                className={`border px-4 py-2 text-sm ${c === color ? "border-noir bg-noir text-ivoire" : "border-stone-300 bg-white hover:border-noir"}`}>
                 {c}
               </button>
             ))}
@@ -54,26 +55,28 @@ export function AddToCart({
         </div>
       ) : null}
 
+      {(sizes.length > 1 || !isUnique(sizes[0] ?? "Unique")) && (
       <div>
-        <p className="label">Taille : <span className="font-normal">{size}</span></p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-stone-500">{sizes.every((s) => /^\d+$/.test(s)) ? "Tour de doigt" : "Taille"} : <span className="text-stone-900">{size}</span></p>
+        <div className="mt-3 flex flex-wrap gap-2">
           {sizes.map((s) => {
             const out = stockFor(s) <= 0;
             return (
               <button key={s} disabled={out} onClick={() => { setSize(s); setQty(1); setAdded(false); }}
-                className={`min-w-12 rounded-md border px-3 py-2 text-sm ${s === size ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white hover:border-stone-900"} ${out ? "cursor-not-allowed text-stone-300 line-through" : ""}`}>
+                className={`min-w-12 border px-3 py-2 text-sm ${s === size ? "border-noir bg-noir text-ivoire" : "border-stone-300 bg-white hover:border-noir"} ${out ? "cursor-not-allowed text-stone-300 line-through" : ""}`}>
                 {s}
               </button>
             );
           })}
         </div>
-        {variant && variant.stock > 0 && variant.stock <= 3 && (
-          <p className="mt-2 text-sm text-amber-700">Plus que {variant.stock} en stock</p>
-        )}
       </div>
+      )}
+      {variant && variant.stock > 0 && variant.stock <= 3 && (
+        <p className="text-sm text-or">Plus que {variant.stock} pièce{variant.stock > 1 ? "s" : ""} disponible{variant.stock > 1 ? "s" : ""}</p>
+      )}
 
       <div className="flex items-center gap-3">
-        <div className="flex items-center rounded-md border border-stone-300 bg-white">
+        <div className="flex items-center border border-stone-300 bg-white">
           <button className="px-3 py-2" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Moins">−</button>
           <span className="w-8 text-center text-sm">{qty}</span>
           <button className="px-3 py-2" onClick={() => setQty((q) => Math.min(variant?.stock ?? 1, q + 1))} aria-label="Plus">+</button>

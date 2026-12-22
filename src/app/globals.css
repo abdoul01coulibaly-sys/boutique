@@ -3,22 +3,33 @@
 @theme inline {
   --font-sans: var(--font-sans-body);
   --font-serif: var(--font-serif-display);
+  --color-noir: #0d0c0b;
+  --color-ivoire: #f7f3ec;
+  --color-sable: #ebe4d8;
+  --color-or: #b4925c;
+  --color-or-clair: #d4b98c;
 }
 
 body {
-  background: #fbfaf8;
+  background: var(--color-ivoire);
   color: #1c1917;
 }
 
 .input {
-  @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900;
+  @apply w-full rounded-none border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-noir focus:ring-1 focus:ring-noir;
 }
 .btn {
-  @apply inline-flex items-center justify-center rounded-md bg-stone-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center bg-noir px-6 py-3 text-xs font-medium uppercase tracking-[0.2em] text-ivoire transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50;
 }
 .btn-outline {
-  @apply inline-flex items-center justify-center rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium transition hover:border-stone-900;
+  @apply inline-flex items-center justify-center border border-stone-300 bg-white px-4 py-2 text-sm font-medium transition hover:border-noir;
+}
+.btn-or {
+  @apply inline-flex items-center justify-center border border-or-clair px-7 py-3 text-xs font-medium uppercase tracking-[0.25em] text-ivoire transition hover:bg-or hover:text-noir;
 }
 .label {
   @apply mb-1 block text-sm font-medium text-stone-700;
+}
+.surtitre {
+  @apply text-[11px] font-medium uppercase tracking-[0.35em] text-or;
 }

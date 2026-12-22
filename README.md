@@ -1,10 +1,8 @@
-# Boutique en ligne : mode et accessoires
+# Boutique en ligne : montres et bijoux
 
 Application de vente en ligne complète, en français, avec devise configurable.
 
 **Pile technique :** Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Prisma (PostgreSQL) · Stripe Checkout
-
-![Accueil](docs/captures/accueil.png)
 
 ## Fonctionnalités
 
@@ -130,6 +128,11 @@ Fonctionnement :
 3. En production, ajoutez ces deux clés dans *Settings → Environment Variables* sur Vercel, puis créez dans Stripe un webhook vers `https://votre-domaine/api/stripe/webhook` avec les événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` et `checkout.session.expired`.
 
 Sans clé Stripe, seul le paiement à la livraison est proposé.
+
+## Photos de démonstration
+
+Les photos de `public/photos/` proviennent d'Unsplash. Leur licence permet un usage gratuit, y compris commercial, sans obligation de citer l'auteur. Elles servent d'exemple : **remplacez-les par les photos de vos vrais articles**, car un client doit voir exactement ce qu'il achète.
+Les produits de démonstration se suppriment depuis `/admin/produits`.
 
 ## Photos des produits
 

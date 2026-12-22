@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/components/cart-context";
 import { placeOrder, type CheckoutState } from "@/lib/checkout";
 import { formatPrice, shippingFor } from "@/lib/config";
+import { variantLabel } from "@/lib/variant-label";
 
 function Field({ name, label, type = "text", errors, required = true, autoComplete, className = "" }: {
   name: string; label: string; type?: string; errors?: Record<string, string>; required?: boolean; autoComplete?: string; className?: string;
@@ -73,13 +74,13 @@ export function CheckoutForm({ stripeEnabled, mobileEnabled, transferAccounts }:
           <h2 className="mb-4 font-medium">Paiement</h2>
           <div className="space-y-3">
             {mobileEnabled && (
-              <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
+              <label className="flex cursor-pointer items-center gap-3 border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
                 <input type="radio" name="paymentMethod" value="mobile" defaultChecked={defaultMethod === "mobile"} />
                 <span><span className="font-medium">Mobile Money</span><br /><span className="text-sm text-stone-500">Orange Money, MTN, Moov, Wave… ou carte bancaire, via CinetPay</span></span>
               </label>
             )}
             {transferEnabled && (
-              <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
+              <label className="flex cursor-pointer items-center gap-3 border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
                 <input type="radio" name="paymentMethod" value="transfert" defaultChecked={defaultMethod === "transfert"} />
                 <span>
                   <span className="font-medium">Mobile Money</span><br />
@@ -90,12 +91,12 @@ export function CheckoutForm({ stripeEnabled, mobileEnabled, transferAccounts }:
               </label>
             )}
             {stripeEnabled && (
-              <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
+              <label className="flex cursor-pointer items-center gap-3 border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
                 <input type="radio" name="paymentMethod" value="stripe" defaultChecked={defaultMethod === "stripe"} />
                 <span><span className="font-medium">Carte bancaire</span><br /><span className="text-sm text-stone-500">Paiement sécurisé par Stripe</span></span>
               </label>
             )}
-            <label className="flex cursor-pointer items-center gap-3 rounded-md border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
+            <label className="flex cursor-pointer items-center gap-3 border border-stone-300 bg-white p-4 has-[:checked]:border-stone-900">
               <input type="radio" name="paymentMethod" value="livraison" defaultChecked={defaultMethod === "livraison"} />
               <span><span className="font-medium">Paiement à la livraison</span><br /><span className="text-sm text-stone-500">Réglez à la réception de votre colis</span></span>
             </label>
@@ -103,12 +104,12 @@ export function CheckoutForm({ stripeEnabled, mobileEnabled, transferAccounts }:
         </section>
       </div>
 
-      <aside className="h-fit rounded-xl bg-white p-6 shadow-sm ring-1 ring-stone-200">
+      <aside className="h-fit bg-white p-6 ring-1 ring-stone-200">
         <h2 className="font-medium">Votre commande</h2>
         <ul className="mt-4 space-y-3 text-sm">
           {items.map((i) => (
             <li key={i.variantId} className="flex justify-between gap-3">
-              <span>{i.quantity} × {i.name}<br /><span className="text-stone-500">{i.color} · {i.size}</span></span>
+              <span>{i.quantity} × {i.name}<br /><span className="text-stone-500">{variantLabel(i.color, i.size)}</span></span>
               <span>{formatPrice(i.price * i.quantity)}</span>
             </li>
           ))}

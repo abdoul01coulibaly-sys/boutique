@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCart } from "@/components/cart-context";
 import { ProductImage } from "@/components/product-image";
 import { formatPrice, shippingFor, FREE_SHIPPING_FROM } from "@/lib/config";
+import { variantLabel } from "@/lib/variant-label";
 
 export default function CartPage() {
   const { items, subtotal, setQuantity, remove, ready } = useCart();
@@ -22,19 +23,19 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-serif text-4xl">Panier</h1>
+      <h1 className="font-serif text-5xl">Votre panier</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
         <ul className="divide-y divide-stone-200 border-y border-stone-200">
           {items.map((i) => (
             <li key={i.variantId} className="flex gap-4 py-5">
-              <Link href={`/produit/${i.slug}`} className="h-28 w-22 shrink-0 overflow-hidden rounded-md bg-stone-100">
+              <Link href={`/produit/${i.slug}`} className="h-28 w-22 shrink-0 overflow-hidden bg-sable">
                 <ProductImage src={i.image} alt={i.name} className="h-full w-full" />
               </Link>
               <div className="flex flex-1 flex-col justify-between">
                 <div className="flex justify-between gap-4">
                   <div>
                     <Link href={`/produit/${i.slug}`} className="font-medium hover:underline">{i.name}</Link>
-                    <p className="text-sm text-stone-500">{i.color} · Taille {i.size}</p>
+                    <p className="text-sm text-stone-500">{variantLabel(i.color, i.size)}</p>
                   </div>
                   <p className="text-sm font-medium">{formatPrice(i.price * i.quantity)}</p>
                 </div>
@@ -50,7 +51,7 @@ export default function CartPage() {
             </li>
           ))}
         </ul>
-        <aside className="h-fit rounded-xl bg-white p-6 shadow-sm ring-1 ring-stone-200">
+        <aside className="h-fit bg-white p-6 ring-1 ring-stone-200">
           <h2 className="font-medium">Récapitulatif</h2>
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between"><dt>Sous-total</dt><dd>{formatPrice(subtotal)}</dd></div>

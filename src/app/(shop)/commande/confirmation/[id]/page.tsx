@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatPrice, ORDER_STATUSES } from "@/lib/config";
+import { variantLabel } from "@/lib/variant-label";
 import { ClearCart } from "./clear-cart";
 import { syncMobilePayment } from "@/lib/orders";
 import { mobileAccounts, transferHolder } from "@/lib/transfer";
@@ -52,7 +53,7 @@ export default async function Confirmation({ params, searchParams }: {
         />
       )}
 
-      <div className="mt-8 rounded-xl bg-white p-6 ring-1 ring-stone-200">
+      <div className="mt-8 bg-white p-6 ring-1 ring-stone-200">
         <div className="flex items-center justify-between">
           <h2 className="font-medium">Récapitulatif</h2>
           {status && <span className={`rounded-full px-3 py-1 text-xs ${status.className}`}>{status.label}</span>}
@@ -60,7 +61,7 @@ export default async function Confirmation({ params, searchParams }: {
         <ul className="mt-4 space-y-2 text-sm">
           {order.items.map((i) => (
             <li key={i.id} className="flex justify-between">
-              <span>{i.quantity} × {i.productName} <span className="text-stone-500">({i.color}, {i.size})</span></span>
+              <span>{i.quantity} × {i.productName} <span className="text-stone-500">{variantLabel(i.color, i.size)}</span></span>
               <span>{formatPrice(i.unitPrice * i.quantity)}</span>
             </li>
           ))}

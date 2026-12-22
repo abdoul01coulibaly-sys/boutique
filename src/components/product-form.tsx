@@ -21,10 +21,10 @@ export type ProductFormValues = {
 
 export function ProductForm({ initial, categories }: { initial: ProductFormValues; categories: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState<ProductFormState, FormData>(saveProduct, {});
-  const [variants, setVariants] = useState<Variant[]>(initial.variants.length ? initial.variants : [{ size: "M", color: "Unique", stock: 0 }]);
+  const [variants, setVariants] = useState<Variant[]>(initial.variants.length ? initial.variants : [{ size: "Unique", color: "Unique", stock: 1 }]);
   const [images, setImages] = useState<string[]>(initial.images.split("\n").map((x) => x.trim()).filter(Boolean));
   const [uploading, setUploading] = useState(false);
-  const [bulkSizes, setBulkSizes] = useState("XS, S, M, L, XL");
+  const [bulkSizes, setBulkSizes] = useState("Unique");
   const [bulkColor, setBulkColor] = useState("");
 
   const update = (i: number, patch: Partial<Variant>) => setVariants((vs) => vs.map((v, idx) => (idx === i ? { ...v, ...patch } : v)));
@@ -66,15 +66,16 @@ export function ProductForm({ initial, categories }: { initial: ProductFormValue
         </section>
 
         <section className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
-          <h2 className="font-medium">Déclinaisons (taille × couleur) et stock</h2>
+          <h2 className="font-medium">Déclinaisons et stock</h2>
+          <p className="mt-1 text-xs text-stone-500">Finition : or, argent, or rose… Taille : tour de doigt pour une bague (50, 52…), ou « Unique ».</p>
           <div className="mt-3 flex flex-wrap items-end gap-2 rounded-md bg-stone-50 p-3 text-sm">
-            <div><label className="label">Tailles</label><input value={bulkSizes} onChange={(e) => setBulkSizes(e.target.value)} className="input w-48" /></div>
-            <div><label className="label">Couleur</label><input value={bulkColor} onChange={(e) => setBulkColor(e.target.value)} placeholder="ex. Noir" className="input w-36" /></div>
+            <div><label className="label">Tailles (séparées par des virgules)</label><input value={bulkSizes} onChange={(e) => setBulkSizes(e.target.value)} className="input w-48" /></div>
+            <div><label className="label">Finition</label><input value={bulkColor} onChange={(e) => setBulkColor(e.target.value)} placeholder="ex. Or jaune" className="input w-36" /></div>
             <button type="button" onClick={addBulk} className="btn-outline">Générer</button>
           </div>
           <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[460px] text-sm">
             <thead className="text-left text-xs uppercase text-stone-500">
-              <tr><th className="pb-2">Taille</th><th className="pb-2">Couleur</th><th className="pb-2">Stock</th><th className="pb-2">SKU</th><th /></tr>
+              <tr><th className="pb-2">Taille</th><th className="pb-2">Finition</th><th className="pb-2">Stock</th><th className="pb-2">SKU</th><th /></tr>
             </thead>
             <tbody>
               {variants.map((v, i) => (

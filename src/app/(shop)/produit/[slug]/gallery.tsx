@@ -5,7 +5,7 @@ import { ProductImage } from "@/components/product-image";
 export function ProductGallery({ images, name, index: i, onIndex: setI }: { images: string[]; name: string; index: number; onIndex: (i: number) => void }) {
   return (
     <div>
-      <div className="aspect-[3/4] overflow-hidden rounded-xl bg-stone-100">
+      <div className="aspect-[4/5] overflow-hidden bg-sable">
         <ProductImage src={images[i]} alt={name} className="h-full w-full" />
       </div>
       {images.length > 1 && (
@@ -14,7 +14,7 @@ export function ProductGallery({ images, name, index: i, onIndex: setI }: { imag
             <button
               key={src + idx}
               onClick={() => setI(idx)}
-              className={`h-20 w-16 overflow-hidden rounded-md border-2 ${idx === i ? "border-stone-900" : "border-transparent"}`}
+              className={`h-20 w-16 overflow-hidden border ${idx === i ? "border-noir" : "border-transparent opacity-70"}`}
               aria-label={`Image ${idx + 1}`}
             >
               <ProductImage src={src} alt="" className="h-full w-full" />

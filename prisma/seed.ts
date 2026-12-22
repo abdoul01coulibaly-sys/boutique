@@ -1,122 +1,157 @@
 import { PrismaClient } from "@prisma/client";
-import { existsSync, mkdirSync, writeFileSync } from "fs";
-import { join } from "path";
-import { toMinor } from "../src/lib/config";
+import { CURRENCY, toMinor } from "../src/lib/config";
 
 const db = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
-const IMG_DIR = join(__dirname, "..", "public", "produits");
 
-// Illustrations SVG générées pour la démo (remplacez-les par vos photos)
-const SHAPES: Record<string, string> = {
-  robe: "M150 70 L190 70 L200 110 L240 330 L100 330 L140 110 Z",
-  chemise: "M110 80 L150 65 L170 85 L190 65 L230 80 L265 140 L235 155 L225 135 L225 320 L115 320 L115 135 L105 155 L75 140 Z",
-  pantalon: "M115 70 L225 70 L235 330 L185 330 L170 140 L155 330 L105 330 Z",
-  sac: "M95 150 L245 150 L260 320 L80 320 Z M130 150 Q130 85 170 85 Q210 85 210 150",
-  pull: "M115 80 Q170 105 225 80 L275 160 L245 175 L230 150 L230 320 L110 320 L110 150 L95 175 L65 160 Z",
-  foulard: "M90 90 L250 90 L250 250 L90 250 Z M170 250 L150 330 M190 250 L200 330",
-  veste: "M110 75 L150 65 L170 140 L190 65 L230 75 L270 150 L240 165 L230 145 L230 325 L110 325 L110 145 L100 165 L70 150 Z",
-};
+// Anciens produits de démonstration (vêtements), remplacés par la démo montres et bijoux
+const LEGACY_SLUGS = [
+  "robe-celeste", "chemise-lin-atelier", "pantalon-large-victoire", "pull-douceur-merinos",
+  "veste-tailleur-elise", "sac-cabas-cuir", "foulard-soie-jardin", "robe-chemise-brise",
+];
+const LEGACY_CATEGORIES = ["robes", "hauts", "bas", "accessoires"];
 
-function svg(shape: string, bg: string, fg: string) {
-  const path = SHAPES[shape];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 450"><rect width="340" height="450" fill="${bg}"/><g transform="translate(0,40)"><path d="${path}" fill="${fg}" stroke="${fg}" stroke-width="6" stroke-linejoin="round" fill-rule="evenodd"/></g></svg>`;
+const CATEGORIES = [
+  ["Montres", "montres"],
+  ["Bagues", "bagues"],
+  ["Colliers", "colliers"],
+  ["Bracelets", "bracelets"],
+  ["Boucles d'oreilles", "boucles-d-oreilles"],
+] as const;
+
+/** Prix de référence en francs CFA, convertis grossièrement pour les autres devises. */
+function price(fcfa: number) {
+  if (["XOF", "XAF"].includes(CURRENCY)) return toMinor(fcfa);
+  return toMinor(Math.round(fcfa / 655 / 5) * 5); // ≈ euros, arrondi à 5
 }
 
-function writeIfMissing(file: string, content: string) {
-  try {
-    if (!existsSync(file)) writeFileSync(file, content);
-  } catch {
-    // Système de fichiers en lecture seule (ex. Vercel) : les images sont déjà dans le dépôt
+const RING = ["50", "52", "54", "56", "58"];
+type V = { finition: string; tailles?: string[]; stock: number };
+
+const PRODUCTS: {
+  name: string; slug: string; cat: string; fcfa: number; compare?: number; featured?: boolean;
+  photos: string[]; desc: string; variants: V[];
+}[] = [
+  { name: "Montre Éclipse", slug: "montre-eclipse", cat: "montres", fcfa: 89000, featured: true,
+    photos: ["montre-eclipse"],
+    desc: "Boîtier fin en acier finition or rose, cadran blanc épuré aux index bâtons et bracelet en cuir taupe.\n\nMouvement à quartz · Diamètre 38 mm · Étanche 3 ATM.",
+    variants: [{ finition: "Or rose", stock: 4 }, { finition: "Argent", stock: 2 }] },
+  { name: "Montre Prestige Or", slug: "montre-prestige-or", cat: "montres", fcfa: 245000, featured: true,
+    photos: ["montre-prestige"],
+    desc: "Une montre habillée au bracelet métallique doré, cadran champagne et lunette polie. L'accessoire des grandes occasions.\n\nMouvement automatique · Diamètre 40 mm · Verre saphir.",
+    variants: [{ finition: "Or jaune", stock: 3 }] },
+  { name: "Bague Solitaire Halo", slug: "bague-solitaire-halo", cat: "bagues", fcfa: 175000, featured: true,
+    photos: ["bague-solitaire"],
+    desc: "Un solitaire serti au cœur d'un halo de pierres, monté sur un anneau ajouré pavé. Le classique de la demande en mariage.",
+    variants: [{ finition: "Or blanc", tailles: RING, stock: 2 }, { finition: "Or rose", tailles: RING, stock: 1 }] },
+  { name: "Bague Fleur d'Améthyste", slug: "bague-fleur-amethyste", cat: "bagues", fcfa: 139000, featured: true,
+    photos: ["bague-fleur"],
+    desc: "Six pétales d'améthystes et de citrines en taille poire, soulignés d'un pavage scintillant. Une bague cocktail lumineuse.",
+    variants: [{ finition: "Or blanc", tailles: RING, stock: 1 }] },
+  { name: "Bague Saphir Rose", slug: "bague-saphir-rose", cat: "bagues", fcfa: 159000, featured: true,
+    photos: ["bague-saphir-rose"],
+    desc: "Un saphir rose de taille coussin, entouré d'un halo et posé sur un anneau fin pavé.",
+    variants: [{ finition: "Or rose", tailles: RING, stock: 2 }] },
+  { name: "Collier Émeraude", slug: "collier-emeraude", cat: "colliers", fcfa: 98000, compare: 115000, featured: true,
+    photos: ["collier-emeraude", "collier-emeraude-2"],
+    desc: "Une pierre verte facettée de forme octogonale, sertie clos sur une fine chaîne dorée.\n\nLongueur réglable 42 à 45 cm.",
+    variants: [{ finition: "Or jaune", stock: 3 }] },
+  { name: "Collier Perles d'Orient", slug: "collier-perles-orient", cat: "colliers", fcfa: 120000,
+    photos: ["collier-perles"],
+    desc: "Un rang de perles de culture blanches au lustre délicat, fermoir orné. Livré dans son écrin.",
+    variants: [{ finition: "Argent", stock: 2 }] },
+  { name: "Pendentif Cœur Diamanté", slug: "pendentif-coeur-diamante", cat: "colliers", fcfa: 79000,
+    photos: ["pendentif-coeur"],
+    desc: "Un cœur ajouré entièrement pavé, sur chaîne forçat. Le cadeau qui dit tout.",
+    variants: [{ finition: "Or blanc", stock: 4 }] },
+  { name: "Pendentif Perle", slug: "pendentif-perle", cat: "colliers", fcfa: 45000,
+    photos: ["pendentif-perle"],
+    desc: "Une perle d'eau douce suspendue à une chaîne très fine. Minimaliste, à porter tous les jours.",
+    variants: [{ finition: "Or jaune", stock: 6 }] },
+  { name: "Bracelet Rivière", slug: "bracelet-riviere", cat: "bracelets", fcfa: 210000, featured: true,
+    photos: ["bracelet-riviere"],
+    desc: "Des maillons ovales entrelacés et entièrement sertis, pour un éclat continu autour du poignet.",
+    variants: [{ finition: "Or blanc", stock: 1 }] },
+  { name: "Bracelet Entrelacs", slug: "bracelet-entrelacs", cat: "bracelets", fcfa: 65000,
+    photos: ["bracelet-entrelacs"],
+    desc: "Un jonc souple aux motifs entrelacés pavés de pierres, dans une chaude finition or rose.",
+    variants: [{ finition: "Or rose", stock: 3 }] },
+  { name: "Bracelet Chaîne Fine", slug: "bracelet-chaine-fine", cat: "bracelets", fcfa: 35000,
+    photos: ["bracelet-chaine"],
+    desc: "Une chaîne délicate ponctuée d'un petit motif, à superposer ou à porter seule.",
+    variants: [{ finition: "Or jaune", stock: 8 }] },
+  { name: "Créoles Torsadées", slug: "creoles-torsadees", cat: "boucles-d-oreilles", fcfa: 48000, featured: true,
+    photos: ["creoles", "creoles-2"],
+    desc: "Des créoles généreuses au maillon torsadé, légères à porter. Fermoir à charnière.",
+    variants: [{ finition: "Or jaune", stock: 5 }] },
+  { name: "Pendants Saphir", slug: "pendants-saphir", cat: "boucles-d-oreilles", fcfa: 135000,
+    photos: ["pendants-saphir"],
+    desc: "Des pendants architecturés : un saphir bleu taille poire encadré de baguettes et de brillants.",
+    variants: [{ finition: "Or blanc", stock: 1 }] },
+  { name: "Puces Rosace", slug: "puces-rosace", cat: "boucles-d-oreilles", fcfa: 55000,
+    photos: ["puces-or"],
+    desc: "Des puces en forme de rosace, une pierre centrale entourée de petits brillants sur monture dorée.",
+    variants: [{ finition: "Or jaune", stock: 4 }] },
+];
+
+async function removeLegacyDemo() {
+  const legacy = await db.product.findMany({ where: { slug: { in: LEGACY_SLUGS } }, select: { id: true, images: true } });
+  // On ne supprime que les produits restés tels quels (aucune photo envoyée par la boutique)
+  const untouched = legacy.filter((p) => !p.images.includes("/api/images/")).map((p) => p.id);
+  if (untouched.length) {
+    await db.product.deleteMany({ where: { id: { in: untouched } } });
+    console.log(`✓ ${untouched.length} ancien(s) produit(s) de démonstration retiré(s)`);
   }
+  await db.category.deleteMany({ where: { slug: { in: LEGACY_CATEGORIES }, products: { none: {} } } });
+  return untouched.length;
 }
 
-function image(name: string, shape: string, bg: string, fg: string) {
-  writeIfMissing(join(IMG_DIR, `${name}.svg`), svg(shape, bg, fg));
-  return `/produits/${name}.svg`;
-}
-
-const SIZES = ["XS", "S", "M", "L", "XL"];
-
-async function main() {
-  // --si-vide : ne fait rien si la boutique contient déjà des produits (utilisé à chaque déploiement)
-  if (process.argv.includes("--si-vide") && (await db.product.count()) > 0) {
-    console.log("Boutique déjà remplie : données de démo ignorées.");
-    return;
+async function createDemo() {
+  const cats: Record<string, string> = {};
+  for (const [name, slug] of CATEGORIES) {
+    cats[slug] = (await db.category.upsert({ where: { slug }, update: {}, create: { name, slug } })).id;
   }
-  try {
-    mkdirSync(IMG_DIR, { recursive: true });
-  } catch {}
-  writeIfMissing(
-    join(IMG_DIR, "hero.svg"),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#d9cbb8"/><circle cx="290" cy="130" r="80" fill="#c4ae92"/><g transform="translate(30,90)">${`<path d="${SHAPES.robe}" fill="#7a3e2e"/>`}</g></svg>`,
-  );
-
-  await db.orderItem.deleteMany();
-  await db.order.deleteMany();
-  await db.variant.deleteMany();
-  await db.product.deleteMany();
-  await db.category.deleteMany();
-
-  const cats = Object.fromEntries(
-    await Promise.all(
-      [["Robes", "robes"], ["Hauts", "hauts"], ["Bas", "bas"], ["Accessoires", "accessoires"]].map(async ([name, slug]) => [
-        slug,
-        await db.category.create({ data: { name, slug } }),
-      ]),
-    ),
-  );
-
-  const products = [
-    { name: "Robe Céleste", slug: "robe-celeste", cat: "robes", shape: "robe", price: "129", compareAt: "159", featured: true,
-      desc: "Robe midi fluide en viscose certifiée, encolure en V et taille ajustable par un lien.\n\nLongueur : 115 cm en taille S. Lavage à 30 °C.",
-      colors: [["Terracotta", "#f3e7dc", "#a8553a"], ["Nuit", "#e6e4ec", "#22284a"]] },
-    { name: "Chemise Lin Atelier", slug: "chemise-lin-atelier", cat: "hauts", shape: "chemise", price: "89", featured: true,
-      desc: "Chemise oversize en lin lavé, boutons en nacre. Une pièce respirante qui se patine joliment au fil des lavages.",
-      colors: [["Blanc cassé", "#ece7df", "#f8f5ef"], ["Sauge", "#e4e8df", "#8a9a7b"]] },
-    { name: "Pantalon Large Victoire", slug: "pantalon-large-victoire", cat: "bas", shape: "pantalon", price: "109", featured: true,
-      desc: "Pantalon taille haute à jambe large, pinces devant, en laine mélangée. Poches italiennes.",
-      colors: [["Camel", "#f1ebe2", "#b08a5a"], ["Noir", "#e8e6e3", "#1d1d1f"]] },
-    { name: "Pull Douceur Mérinos", slug: "pull-douceur-merinos", cat: "hauts", shape: "pull", price: "119", featured: true,
-      desc: "Pull col rond en laine mérinos extra-fine, maille légère et chaude. Ne gratte pas.",
-      colors: [["Crème", "#f0ebe4", "#e5dccd"], ["Bordeaux", "#efe4e4", "#6d1f2c"]] },
-    { name: "Veste Tailleur Élise", slug: "veste-tailleur-elise", cat: "hauts", shape: "veste", price: "189", featured: false,
-      desc: "Veste croisée structurée, épaulettes légères, entièrement doublée.",
-      colors: [["Gris chiné", "#ebebea", "#8e8e8c"]] },
-    { name: "Sac Cabas Cuir", slug: "sac-cabas-cuir", cat: "accessoires", shape: "sac", price: "149", featured: true, oneSize: true,
-      desc: "Grand cabas en cuir pleine fleur tanné végétal, poche intérieure zippée. Format A4.",
-      colors: [["Cognac", "#f2e9df", "#9a5a2b"], ["Noir", "#e8e6e3", "#262626"]] },
-    { name: "Foulard Soie Jardin", slug: "foulard-soie-jardin", cat: "accessoires", shape: "foulard", price: "59", compareAt: "75", featured: false, oneSize: true,
-      desc: "Carré 90 × 90 cm en soie, ourlets roulottés main.",
-      colors: [["Jardin", "#eef0e6", "#4f7a55"]] },
-    { name: "Robe Chemise Brise", slug: "robe-chemise-brise", cat: "robes", shape: "robe", price: "99", featured: false,
-      desc: "Robe chemise en popeline de coton bio, ceinture amovible.",
-      colors: [["Rayé bleu", "#e5ecf3", "#5d7fa3"]] },
-  ];
-
-  let n = 0;
-  for (const p of products) {
-    const images = p.colors.map(([, bg, fg], i) => image(`${p.slug}-${i + 1}`, p.shape, bg, fg));
-    const variants = p.colors.flatMap(([color]) =>
-      (p.oneSize ? ["Unique"] : SIZES).map((size) => {
-        n++;
-        return { size, color, stock: n % 7 === 0 ? 0 : (n % 5) + 1, sku: `${p.slug.slice(0, 6).toUpperCase()}-${color.slice(0, 3).toUpperCase()}-${size}` };
-      }),
-    );
+  for (const p of PRODUCTS) {
+    if (await db.product.findUnique({ where: { slug: p.slug }, select: { id: true } })) continue;
     await db.product.create({
       data: {
         name: p.name,
         slug: p.slug,
         description: p.desc,
-        price: toMinor(p.price),
-        compareAt: p.compareAt ? toMinor(p.compareAt) : null,
-        images: JSON.stringify(images),
-        featured: p.featured,
-        categoryId: cats[p.cat].id,
-        variants: { create: variants },
+        price: price(p.fcfa),
+        compareAt: p.compare ? price(p.compare) : null,
+        images: JSON.stringify(p.photos.map((f) => `/photos/${f}.jpg`)),
+        featured: Boolean(p.featured),
+        categoryId: cats[p.cat],
+        variants: {
+          create: p.variants.flatMap((v) =>
+            (v.tailles ?? ["Unique"]).map((size) => ({ size, color: v.finition, stock: v.stock })),
+          ),
+        },
       },
     });
   }
-  console.log(`✓ ${products.length} produits créés`);
+  console.log(`✓ ${PRODUCTS.length} produits de démonstration créés`);
+}
+
+async function main() {
+  const ifEmpty = process.argv.includes("--si-vide");
+  if (ifEmpty) {
+    // Utilisé à chaque déploiement : ne touche jamais aux produits de la boutique
+    const replaced = await removeLegacyDemo();
+    // La démo est (re)chargée si la boutique est vide ou si l'ancienne démo vient d'être retirée
+    if (replaced === 0 && (await db.product.count()) > 0) {
+      console.log("Boutique déjà remplie : données de démo ignorées.");
+      return;
+    }
+  } else {
+    // npm run db:seed : remise à zéro complète
+    await db.orderItem.deleteMany();
+    await db.order.deleteMany();
+    await db.variant.deleteMany();
+    await db.product.deleteMany();
+    await db.category.deleteMany();
+  }
+  await createDemo();
 }
 
 main().finally(() => db.$disconnect());

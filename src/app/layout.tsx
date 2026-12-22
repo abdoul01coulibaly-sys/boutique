@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { SHOP_NAME } from "@/lib/config";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans-body" });
-const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif-display" });
+const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif-display" });
 
 export const metadata: Metadata = {
-  title: { default: SHOP_NAME, template: `%s · ${SHOP_NAME}` },
-  description: `${SHOP_NAME} — mode et accessoires, livrés chez vous.`,
+  title: { default: `${SHOP_NAME} · Montres et bijoux`, template: `%s · ${SHOP_NAME}` },
+  description: `${SHOP_NAME} : montres et bijoux d'exception, livrés dans leur écrin.`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

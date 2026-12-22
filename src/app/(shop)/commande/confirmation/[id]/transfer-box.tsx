@@ -28,14 +28,14 @@ export function TransferBox({ orderId, amount, accounts, holder, declared }: {
   };
 
   return (
-    <div className="mt-8 rounded-xl bg-white p-6 ring-1 ring-stone-200">
+    <div className="mt-8 bg-white p-6 ring-1 ring-stone-200">
       <h2 className="font-medium">Payer par Mobile Money</h2>
       <ol className="mt-4 space-y-4 text-sm">
         <li>
           <p><span className="font-semibold">1.</span> Envoyez exactement <span className="font-semibold">{amount}</span> à l&apos;un de ces numéros :</p>
           <ul className="mt-2 space-y-2">
             {accounts.map((a) => (
-              <li key={a.operator} className="flex items-center justify-between gap-3 rounded-md bg-stone-50 px-3 py-2">
+              <li key={a.operator} className="flex items-center justify-between gap-3 bg-ivoire px-3 py-2">
                 <span><span className="font-medium">{a.operator}</span><br /><span className="tabular-nums">{a.number}</span></span>
                 <button type="button" onClick={() => copy(a.number)} className="btn-outline px-3 py-1 text-xs">
                   {copied === a.number ? "Copié ✓" : "Copier"}
